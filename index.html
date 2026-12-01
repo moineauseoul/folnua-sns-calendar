@@ -4,21 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Content Calendar</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n<link rel="preconnect" href="https://fwntfkwdtftthnzqzonq.supabase.co" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext x='0' y='13' font-size='14'%3E%F0%9F%93%B7%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="theme-color" content="#f3f5f7">
 <style>
   :root{
-    --bg:#FBFAF7;
+    --bg:#f3f5f7;
     --surface:#FFFFFF;
-    --ink:#1A1A1A;
-    --ink-soft:#6E6E6E;
-    --ink-faint:#9C9C9C;
-    --line:#E6E5E1;
-    --line-strong:#D8D6D0;
-    --slot-empty:#EFEDE7;
+    --ink:#26313b;
+    --ink-soft:#52616f;
+    --ink-faint:#62717e;
+    --line:#dce4ea;
+    --line-strong:#c6d4de;
+    --slot-empty:#edf2f5;
     --accent-plan:#868E96;
     --accent-plan-bg:#F1F1F0;
     --accent-ready:#1C7ED6;
@@ -26,17 +25,20 @@
     --accent-posted:#2F9E44;
     --accent-posted-bg:#E6F4E9;
     --danger:#E03131;
-    --today-bg:#E7EFFE;
-    --today-ink:#3B5BDB;
+    --today-bg:#e7f2f9;
+    --today-ink:#284d66;
     --weekend:#E03131;
-    --radius:5px;
+    --radius:8px;
+    --accent:#345b74;
+    --soft:#eaf3f8;
+    --card-shadow:0 2px 0 #e8edf1;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:var(--bg);
+    background:var(--bg) radial-gradient(#dfe5eb 1px,transparent 1px) 0 0/20px 20px;
     color:var(--ink);
-    font-family:'Noto Sans KR','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji',sans-serif;
+    font-family:'Pretendard Variable',Pretendard,system-ui,'Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji',sans-serif;
     font-size:14px;
     line-height:1.55;
     -webkit-font-smoothing:antialiased;
@@ -44,7 +46,7 @@
   }
   a{color:inherit;}
   button{
-    font-family:'Noto Sans KR','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji',sans-serif;
+    font-family:'Pretendard Variable',Pretendard,system-ui,'Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji',sans-serif;
     cursor:pointer;
     border:none;
     background:none;
@@ -52,7 +54,7 @@
     font-size:13px;
   }
   input,select,textarea{
-    font-family:'Noto Sans KR','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji',sans-serif;
+    font-family:'Pretendard Variable',Pretendard,system-ui,'Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji',sans-serif;
     font-size:13px;
     color:var(--ink);
     background:var(--surface);
@@ -66,28 +68,90 @@
     outline:2px solid var(--accent-ready);
     outline-offset:1px;
   }
-  .wrap{ max-width:1880px; margin:0 auto; padding:32px 40px 80px; }
-
-  /* ---------- 사이트 이동 네비게이션 ---------- */
-  .site-nav{
-    display:flex; gap:10px; align-items:center; flex-wrap:wrap;
-    font-size:12.5px; color:var(--ink-faint); margin-bottom:14px;
+  /* ---------- 다이어리형 화면 ---------- */
+  .planner-shell{
+    display:grid;
+    grid-template-columns:208px minmax(0,1fr);
+    width:100%;
+    min-height:100vh;
   }
-  .site-nav a{ color:var(--ink-soft); text-decoration:none; padding:2px 0; border-bottom:1px solid transparent; }
-  .site-nav a:hover{ color:var(--ink); border-bottom-color:var(--ink-soft); }
-  .site-nav a.current{ color:var(--ink); font-weight:700; border-bottom-color:var(--ink); }
-  .site-nav .site-nav-sep{ color:var(--line-strong); }
-
-  /* ---------- Header ---------- */
+  .planner-rail{
+    position:sticky;
+    top:0;
+    height:100dvh;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+    padding:24px 16px 18px;
+    border-right:1px solid var(--line);
+    background:#f9fafb;
+  }
+  .planner-brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:0 4px;
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:-.035em;
+    line-height:1.2;
+  }
+  .planner-mark{
+    display:grid;
+    place-items:center;
+    width:32px;
+    height:32px;
+    flex:none;
+    border:1px solid #cadde9;
+    border-radius:10px;
+    background:#e4f0f8;
+    color:var(--accent);
+    font-size:17px;
+    transform:rotate(-7deg);
+  }
+  .wrap{min-width:0;padding:24px 32px 48px}
+  .view-tabs{display:grid;gap:5px}
+  .view-tab-btn{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:8px 10px;
+    border:1px solid transparent;
+    border-radius:9px;
+    color:var(--ink-soft);
+    text-align:left;
+    font-weight:650;
+    white-space:nowrap;
+  }
+  .view-tab-btn:hover{background:var(--soft);color:var(--accent)}
+  .view-tab-btn.sel{background:#e6f1f8;border-color:#d4e5ef;color:#284d66;font-weight:750}
+  .tab-icon{display:inline-grid;place-items:center;width:20px;color:var(--accent);font-size:1.05em}
+  .site-nav{display:grid;gap:5px;margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+  .site-nav a{display:flex;align-items:center;gap:6px;padding:5px 9px;color:var(--ink-soft);border-radius:7px;text-decoration:none;font-size:.8125rem}
+  .site-nav a:hover{background:var(--soft);color:var(--accent)}
   .top{
-    display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
-    border-bottom:1px solid var(--line-strong);
-    padding-bottom:20px; margin-bottom:24px; flex-wrap:wrap;
+    position:relative;
+    isolation:isolate;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:12px 20px;
+    flex-wrap:wrap;
+    min-height:154px;
+    padding:26px 25px;
+    margin-bottom:20px;
+    overflow:hidden;
+    background:#eaf4fa;
+    border:1px solid #d8e8f2;
+    border-radius:18px;
+    box-shadow:var(--card-shadow);
   }
-  .brand-title{ font-weight:700; font-size:30px; letter-spacing:-0.03em; }
-  .top-actions{ display:flex; gap:10px; align-items:center; padding-bottom:4px; }
-  .top-actions .link-btn{ color:var(--ink-soft); border-bottom:1px solid transparent; padding:2px 6px; }
-  .top-actions .link-btn:hover{ color:var(--ink); border-bottom-color:var(--ink-soft); }
+  .brand-title{margin:0;font-size:clamp(1.6rem,3.05vw,2.2rem);font-weight:800;letter-spacing:-.045em;line-height:1.13}
+  .top-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .top-actions button{padding:5px 10px;border:1px solid #d3e4ee;border-radius:8px;background:#f8fbfd;color:var(--accent);font-weight:650}
+  .top-actions button:hover{background:#fff;border-color:#aec8d9}
 
   .primary-btn{
     background:var(--ink); color:var(--bg); padding:8px 16px;
@@ -266,12 +330,6 @@
   .login-error{ color:var(--danger); font-size:12.5px; margin-top:8px; display:none; }
 
   /* ---------- 뷰 탭 (피드/스토리) ---------- */
-  .view-tabs{ display:flex; gap:28px; border-bottom:1px solid var(--line); margin-bottom:28px; }
-  .view-tab-btn{
-    font-size:17px; padding:0 0 12px; color:var(--ink-faint);
-    border-bottom:2px solid transparent; margin-bottom:-1px; font-weight:600; background:none; border-radius:0;
-  }
-  .view-tab-btn.sel{ color:var(--ink); font-weight:700; border-bottom-color:var(--ink); }
   .view-hide{ display:none !important; }
 
   /* ---------- 페이지 레이아웃 (캘린더 + 우측 메모) ---------- */
@@ -576,22 +634,182 @@
     .status-legend{ display:none; }
     .day-post-slot .slot-cap{ display:none; }
   }
+
+  .primary-btn,.top-actions .primary-btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:9px}
+  .primary-btn:hover,.top-actions .primary-btn:hover{background:#294b62;border-color:#294b62}
+  .outline-btn,.ghost-btn{border:1px solid var(--line);background:#f8fafc;border-radius:8px;color:var(--accent)}
+  .outline-btn:hover,.ghost-btn:hover{background:var(--soft);border-color:#b9cedd;color:var(--accent)}
+  .top-actions .link-btn{border:1px solid #d3e4ee;border-radius:8px;background:#f8fbfd;padding:5px 10px;color:var(--accent)}
+  .top-actions .link-btn:hover{background:#fff;border-color:#aec8d9}
+  .top-actions{align-items:center}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #658aa3;outline-offset:2px}
+  .page-layout{grid-template-columns:minmax(0,1fr) minmax(215px,286px);gap:14px}
+  .page-side{min-width:0}
+  .cal-controls,.week-summary-box,#feed-view,.story-day-group,.memo-panel,.story-empty{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow);
+  }
+  .cal-controls{padding:11px 13px;margin-bottom:13px}
+  .month-nav{gap:8px}
+  .month-nav button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#f8fafc;color:var(--accent)}
+  .month-nav button:hover{background:var(--soft);border-color:#b9cedd}
+  .month-title{font-size:1.125rem;font-weight:780;min-width:92px}
+  .week-summary-box{padding:0;margin-bottom:13px}
+  .week-summary-title{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 13px;margin:0;list-style:none;cursor:pointer;font-size:.875rem;
+  }
+  .week-summary-title::-webkit-details-marker{display:none}
+  .week-summary-title:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:14px}
+  .week-summary-title::after{
+    content:"";width:7px;height:7px;margin-right:3px;flex:none;
+    border:solid var(--accent);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);
+  }
+  .week-summary-box[open] .week-summary-title::after{transform:rotate(225deg)}
+  .week-summary-list{padding:0 9px 9px}
+  .week-summary-empty{padding:5px 4px}
+  .type-badge{background:#e6f1f8;color:var(--accent)}
+  #feed-view{min-width:0;padding:12px}
+  .month-grid{grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .day-cell{min-width:0}
+  .day-cell.muted{background:#f6f8fa}
+  .day-head{padding-block:5px}
+  .day-cell.today .day-num{background:var(--accent);color:#fff;min-width:20px;text-align:center;border-radius:5px;padding:0 3px}
+  .day-post-slot{isolation:isolate}
+  .event-bar{border-radius:5px}
+  .memo-panel{padding:13px;background:#f7fafc}
+  .memo-panel-title{font-size:1rem}
+  .memo-panel-head{gap:7px;margin-bottom:10px}
+  .memo-add-btn{padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--accent);font-weight:700}
+  .memo-add-btn:hover{background:var(--soft);border-color:#bbd2e0;color:var(--accent)}
+  .memo-sidebar-board{gap:8px}
+  .memo-sidebar-note{border-radius:9px;border-top:3px solid #d7eaf6;padding:9px 10px 24px;white-space:normal;overflow-wrap:anywhere}
+  .memo-sidebar-note:hover{background:#f8fbfd;border-color:#bbd2e0}
+  .memo-sidebar-date{font-size:.75rem}
+  .memo-sidebar-empty{padding:10px;border:1px dashed var(--line);border-radius:9px;background:var(--surface)}
+  #story-filter-row{margin-bottom:11px}
+  .story-list{gap:12px}
+  .story-day-group{padding:11px}
+  .story-row,.trash-row{border-radius:9px}
+  .story-row:hover{background:#f8fbfd;border-color:#bcd2e0}
+  .story-status-btn:not(.posted),.status-opt,.category-chip{background:#f8fafc}
+  .status-opt.sel,.category-chip.sel{background:var(--soft);border-color:#bed3e1;color:var(--accent)}
+  .modal-overlay{background:#2637445c}
+  .modal-box{border:1px solid var(--line);border-radius:16px;box-shadow:0 15px 60px #243b4b26}
+  .rx-wrap{border-color:var(--line-strong);border-radius:9px}
+  .rx-toolbar{background:#f7fafc}
+  .rx-btn:hover,.rx-emo:hover{background:var(--soft);color:var(--accent)}
+  @media(max-width:1080px){
+    .planner-shell{grid-template-columns:178px minmax(0,1fr)}
+    .planner-rail{padding-inline:12px}
+    .wrap{padding-inline:22px}
+    .page-layout{grid-template-columns:minmax(0,1fr)}
+    .page-side{position:static}
+  }
+  @media(max-width:760px){
+    .planner-shell{display:block}
+    .planner-rail{
+      z-index:4;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;
+      padding:7px 10px 3px;border-right:0;border-bottom:1px solid var(--line);
+    }
+    .planner-brand{margin:0;font-size:14px}
+    .planner-mark{width:28px;height:28px}
+    .view-tabs{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    .view-tab-btn{min-height:42px;justify-content:center;padding:4px;gap:4px;font-size:.8125rem}
+    .tab-icon{width:16px}
+    .site-nav{grid-column:2;grid-row:1;grid-auto-flow:column;gap:3px;margin:0;border:0;padding:0}
+    .site-nav a{padding:4px 5px;font-size:.72rem}
+    .wrap{padding:11px 11px 32px}
+    .top{min-height:110px;align-items:flex-start;flex-direction:column;justify-content:flex-end;padding:14px 12px;margin-bottom:12px}
+    .brand-title{font-size:1.35rem}
+    .top-actions{gap:4px}
+    .top-actions button,.top-actions .link-btn{min-height:36px;padding:4px 7px;font-size:.75rem}
+    .cal-controls,.memo-panel,.story-day-group{padding:9px}
+    #feed-view{padding:6px}
+    .day-head{padding:4px 3px}
+    .event-bar{font-size:.7rem;padding-inline:3px}
+    .story-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 7px;padding:7px}
+    .story-time{width:auto;font-size:.75rem}
+    .story-main{grid-row:2;grid-column:1/-1}
+    .story-side{min-width:0;justify-content:flex-end;gap:5px}
+    .story-part-badge{justify-self:start}
+    .story-extras-line{gap:2px}
+    .story-extras-line span{padding-inline:2px}
+    .week-summary-item{gap:5px;padding-inline:3px}
+    .week-summary-item-due{font-size:.6875rem}
+    .field-row input,.field-row select,.field-row textarea,.rx-editor{font-size:1rem}
+    #memo-modal{align-items:flex-end;padding:0}
+    #memo-modal .modal-box{max-width:none;max-height:92dvh;border-radius:16px 16px 0 0;padding-bottom:max(17px,env(safe-area-inset-bottom))}
+  }
+  @media(max-width:380px){.planner-brand{gap:5px;font-size:.8125rem}.site-nav a{padding-inline:3px;font-size:.675rem}}
+
+
+  /* ---------- 메모 작성자와 답장 ---------- */
+  .memo-sidebar-note{padding:9px 10px 7px}
+  .memo-thread-body{min-height:1.6em;overflow-wrap:anywhere}
+  .memo-thread-footer{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
+    margin-top:7px;padding-top:6px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.75rem}
+  .memo-thread-reply{padding:3px 7px;border-radius:6px;background:var(--soft);color:var(--accent);font-weight:700;font-size:.75rem}
+  .memo-thread-reply:hover{background:#dcecf6}
+  .memo-author-line{margin:0 0 11px;font-size:.8125rem;color:var(--ink-soft)}
+  .memo-author-line strong{margin-left:5px;color:var(--ink)}
+  .memo-reply-section{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+  .memo-reply-heading{display:flex;align-items:center;gap:6px;margin:0;font-size:.875rem}
+  .memo-reply-count{display:grid;place-items:center;min-width:19px;padding:2px 5px;border-radius:5px;background:var(--soft);color:var(--accent);font-size:.6875rem;font-variant-numeric:tabular-nums}
+  .memo-reply-list{list-style:none;margin:4px 0 0;padding:0}
+  .memo-reply-list:empty{display:none}
+  .memo-reply-list li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:start;gap:8px;padding:9px 0;overflow-wrap:anywhere}
+  .memo-reply-list li+li{border-top:1px solid var(--line)}
+  .memo-reply-initial{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--accent);font-size:.75rem;font-weight:700}
+  .memo-reply-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 7px;font-size:.75rem;color:var(--ink-soft);line-height:1.45}
+  .memo-reply-meta strong{color:var(--ink);font-size:.8125rem}
+  .memo-reply-meta time{font-variant-numeric:tabular-nums}
+  .memo-reply-body{white-space:pre-wrap;margin-top:2px;font-size:.8125rem;line-height:1.5}
+  .memo-reply-menu{position:relative}
+  .memo-reply-menu summary{display:grid;place-items:center;width:30px;height:26px;border-radius:6px;cursor:pointer;list-style:none;color:var(--ink-soft);font-size:1rem;line-height:1}
+  .memo-reply-menu summary::-webkit-details-marker{display:none}
+  .memo-reply-menu summary:hover,.memo-reply-menu[open] summary{background:var(--soft);color:var(--accent)}
+  .memo-reply-menu summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .memo-reply-actions{position:absolute;z-index:2;right:0;top:calc(100% + 3px);width:90px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 5px 14px #243b4b1a}
+  .memo-reply-actions button{display:block;width:100%;padding:6px 9px;border-radius:5px;text-align:left;font-size:.75rem;color:var(--ink)}
+  .memo-reply-actions button:hover{background:var(--soft)}
+  .memo-reply-actions button:last-child{color:var(--danger)}
+  .memo-reply-form{display:grid;gap:4px;margin-top:8px;padding:6px;border:1px solid var(--line);border-radius:9px;background:#f7fafc}
+  .memo-reply-form[hidden]{display:none}
+  .memo-reply-form:focus-within{border-color:var(--line-strong)}
+  .memo-reply-form textarea{min-height:42px;padding:5px 6px;border:0;background:transparent;font-size:.8125rem;line-height:1.45;resize:vertical}
+  .memo-reply-form button{justify-self:end;padding:5px 9px;border-radius:6px;font-size:.75rem}
+  .memo-reply-edit-actions{display:flex;justify-content:flex-end;gap:5px}
+  .memo-reply-edit-actions .ghost-btn{background:var(--surface)}
+  .memo-reply-item-editor{grid-column:2/-1;margin-top:0}
+  .calendar-connection{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f7fafc;color:var(--ink-soft);font-size:.8125rem}
+  .calendar-connection[hidden]{display:none}
+  .calendar-connection button{padding:4px 8px;font-size:.75rem}
+  .calendar-connection-action:disabled{opacity:.56;cursor:default}
+  @media(max-width:760px){
+    .memo-thread-reply,.memo-reply-actions button,.memo-reply-form button{min-height:36px}
+    .memo-reply-menu summary{width:36px;height:34px}
+    .memo-reply-form textarea{font-size:1rem}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="planner-shell">
+  <aside class="planner-rail">
+    <div class="planner-brand"><span class="planner-mark" aria-hidden="true">📷</span><span>Content Calendar</span></div>
+    <nav class="view-tabs" aria-label="콘텐츠 캘린더 메뉴">
+      <button type="button" class="view-tab-btn sel" id="tab-feed-btn"><span class="tab-icon" aria-hidden="true">▦</span>피드</button>
+      <button type="button" class="view-tab-btn" id="tab-story-btn"><span class="tab-icon" aria-hidden="true">▤</span>스토리</button>
+    </nav>
+    <nav class="site-nav" aria-label="관련 사이트">
+      <a href="https://moineauseoul.github.io/branding-planner/">Branding Planner</a>
+      <a href="https://www.instagram.com/folnua_official/" target="_blank" rel="noopener noreferrer">공식 인스타그램</a>
+    </nav>
+  </aside>
 
-  <div class="site-nav">
-    <a href="https://moineauseoul.github.io/branding-planner/">Branding Planner</a>
-    <span class="site-nav-sep">·</span>
-    <a href="https://moineauseoul.github.io/folnua-sns-calendar/" class="current">Content Calendar</a>
-    <span class="site-nav-sep">·</span>
-    <a href="https://www.instagram.com/folnua_official/" target="_blank" rel="noopener noreferrer">폴뉴아 공식 인스타그램 ↗</a>
-  </div>
-
-  <div class="top">
-    <div class="brand-title">📷 Content Calendar</div>
-    <div class="top-actions">
+  <main class="wrap">
+    <header class="top">
+      <h1 class="brand-title">Content Calendar</h1>
+      <div class="top-actions">
       <button type="button" class="link-btn" id="editor-name-btn" title="작성자 이름 변경"></button>
       <button type="button" class="outline-btn view-only-feed" id="open-ig-btn">📱 피드 미리보기</button>
       <button type="button" class="link-btn" id="open-trash-btn">휴지통<span id="trash-count"></span></button>
@@ -599,21 +817,20 @@
       <button id="add-post-btn" class="primary-btn owner-only view-only-feed">+ 새 포스트</button>
       <button id="add-story-btn" class="primary-btn owner-only view-only-story">+ 스토리</button>
     </div>
-  </div>
-
-  <div class="view-tabs">
-    <button type="button" class="view-tab-btn sel" id="tab-feed-btn">피드</button>
-    <button type="button" class="view-tab-btn" id="tab-story-btn">스토리</button>
-  </div>
+    </header>
+    <div class="calendar-connection" id="calendar-connection">
+      <span id="calendar-connection-message" role="status">일정과 메모를 불러오는 중이에요.</span>
+      <button class="ghost-btn" id="calendar-retry" type="button" hidden>다시 연결</button>
+    </div>
 
   <div class="page-layout">
     <div class="page-main">
 
       <div class="cal-controls">
         <div class="month-nav">
-          <button id="prev-month">‹</button>
-          <div class="month-title" id="month-title"></div>
-          <button id="next-month">›</button>
+          <button type="button" id="prev-month" aria-label="이전 달">‹</button>
+          <div class="month-title" id="month-title" aria-live="polite"></div>
+          <button type="button" id="next-month" aria-label="다음 달">›</button>
         </div>
         <div class="status-legend view-only-feed">
           <span><i class="legend-bar" style="background:#1A1A1A"></i>일정/행사</span>
@@ -628,7 +845,10 @@
         </div>
       </div>
 
-      <div class="week-summary-box" id="week-summary-box"></div>
+      <details class="week-summary-box" id="week-summary-box">
+        <summary class="week-summary-title" id="week-summary-title">이번 주 업로드 0건</summary>
+        <div class="week-summary-list" id="week-summary-list"></div>
+      </details>
 
       <div id="feed-view" class="view-only-feed">
         <div class="weekday-row" id="weekday-row"></div>
@@ -656,13 +876,19 @@
     </div>
   </div>
 
+  </main>
 </div>
 
 <!-- ===== Memo add/edit modal ===== -->
 <div class="modal-overlay" id="memo-modal">
   <div class="modal-box wide">
     <div class="modal-title" id="memo-modal-title">메모 추가</div>
+    <p class="memo-author-line">작성자 <strong id="memo-author"></strong></p>
     <form id="memo-form">
+      <div class="field-row" id="memo-original-author-field" hidden>
+        <label class="field-label" for="memo-original-author">기존 메모의 작성자 (선택)</label>
+        <input id="memo-original-author" type="text" placeholder="작성자 이름">
+      </div>
       <div class="field-row">
         <label class="field-label">내용</label>
         <textarea id="memo-content" rows="5"></textarea>
@@ -674,6 +900,21 @@
         <button type="submit" class="primary-btn">저장</button>
       </div>
     </form>
+    <section class="memo-reply-section" id="memo-replies" aria-labelledby="memo-reply-heading" hidden>
+      <h3 class="memo-reply-heading" id="memo-reply-heading">답장 <span class="memo-reply-count" id="memo-reply-count">0</span></h3>
+      <ul class="memo-reply-list" id="memo-reply-list"></ul>
+      <form class="memo-reply-form" id="memo-reply-edit-form" hidden>
+        <textarea id="memo-reply-edit-text" rows="2" aria-label="답장 수정" required></textarea>
+        <div class="memo-reply-edit-actions">
+          <button type="button" class="ghost-btn" id="memo-reply-edit-cancel">취소</button>
+          <button type="submit" class="primary-btn">수정 저장</button>
+        </div>
+      </form>
+      <form class="memo-reply-form" id="memo-reply-form">
+        <textarea id="memo-reply-text" rows="2" placeholder="메모에 답장을 남겨보세요" aria-label="답장 내용" required></textarea>
+        <button type="submit" class="primary-btn">답장 등록</button>
+      </form>
+    </section>
   </div>
 </div>
 
@@ -981,7 +1222,10 @@
 
   const SUPABASE_URL = "https://fwntfkwdtftthnzqzonq.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ3bnRma3dkdGZ0dGhuenF6b25xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1MDIyNDYsImV4cCI6MjEwNDA3ODI0Nn0.hzVI8bkYGyFMtTyi8Iplg_Avww-VuDszbnM4OTAR5vo";
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let sb;
+  let calendarReady = false;
+  let hasCalendarCache = false;
+  const freshCalendarTables = new Set();
 
   let isOwner = true; // 누구나 로그인 없이 작성/수정/삭제 가능
   let posts = [];
@@ -1022,15 +1266,72 @@
     { key:"product",   label:"상품기획", def:"#9186AE" },
     { key:"etc",       label:"기타",     def:"#AAAAAA" }
   ];
+  // 컬러칩은 Supabase app_settings 테이블(key: category_colors)에 저장 — 두 앱이 같은 행을 공유합니다.
+  // localStorage는 첫 화면을 빠르게 그리기 위한 캐시로만 사용합니다.
   const CATEGORY_STORAGE_KEY = "cc_category_colors_v2";
+  const CATEGORY_SETTINGS_KEY = "category_colors";
+  const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
   let categoryColors = {};
+  let categorySaveTimer = null;
+  let lastLocalCategoryEdit = 0;
+  let categoryChannelReady = false;
   (function loadCategoryColors(){
     let saved = {};
     try{ saved = JSON.parse(localStorage.getItem(CATEGORY_STORAGE_KEY) || "{}"); }catch(e){ saved = {}; }
-    CATEGORY_DEFS.forEach(c=>{ categoryColors[c.key] = saved[c.key] || c.def; });
+    CATEGORY_DEFS.forEach(c=>{ categoryColors[c.key] = HEX_RE.test(saved[c.key]||"") ? saved[c.key] : c.def; });
   })();
-  function saveCategoryColors(){
+  function cacheCategoryColors(){
     try{ localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categoryColors)); }catch(e){}
+  }
+  function applyCategoryColorMap(map){
+    let changed = false;
+    CATEGORY_DEFS.forEach(c=>{
+      const v = map && HEX_RE.test(map[c.key]||"") ? map[c.key] : null;
+      if(v && categoryColors[c.key] !== v){ categoryColors[c.key] = v; changed = true; }
+    });
+    if(changed) cacheCategoryColors();
+    return changed;
+  }
+  async function pushCategoryColors(){
+    if(!sb) return;
+    const { error } = await sb.from("app_settings").upsert({
+      key: CATEGORY_SETTINGS_KEY, value: Object.assign({}, categoryColors), updated_at: new Date().toISOString()
+    });
+    if(error) console.warn("컬러칩 저장 실패:", error.message);
+  }
+  function saveCategoryColors(){
+    lastLocalCategoryEdit = Date.now();
+    cacheCategoryColors();
+    clearTimeout(categorySaveTimer);
+    categorySaveTimer = setTimeout(pushCategoryColors, 500); // 컬러 피커 드래그 중엔 모았다가 한 번만 저장
+  }
+  function onCategoryColorsChanged(){
+    renderCategoryChips();
+    renderCategoryEditPanel();
+    if(selectedEventCategory && categoryColors[selectedEventCategory]){
+      colorPicker.value = categoryColors[selectedEventCategory];
+      colorText.value = categoryColors[selectedEventCategory].toUpperCase();
+    }
+    updateStoryLegendDots();
+    renderStoryPartChips();
+    render();
+  }
+  async function syncCategoryColors(){
+    if(!sb) return;
+    if(!categoryChannelReady){
+      categoryChannelReady = true;
+      sb.channel("app-settings-changes")
+        .on("postgres_changes", { event:"*", schema:"public", table:"app_settings" }, payload=>{
+          const row = payload.new;
+          if(!row || row.key !== CATEGORY_SETTINGS_KEY) return;
+          if(Date.now() - lastLocalCategoryEdit < 2000) return; // 내가 방금 바꾼 값의 메아리는 무시
+          if(applyCategoryColorMap(row.value)) onCategoryColorsChanged();
+        }).subscribe();
+    }
+    const { data, error } = await sb.from("app_settings").select("value").eq("key", CATEGORY_SETTINGS_KEY).maybeSingle();
+    if(error){ console.warn("컬러칩 불러오기 실패:", error.message); return; }
+    if(!data){ pushCategoryColors(); return; } // 아직 공용 값이 없으면 현재 색으로 처음 등록
+    if(applyCategoryColorMap(data.value)) onCategoryColorsChanged();
   }
   function eventColor(ev){
     if(ev && ev.category && categoryColors[ev.category]) return categoryColors[ev.category];
@@ -1053,29 +1354,33 @@
     function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
     function looksHtml(s){ return HTML_RE.test(s||""); }
     const MAP = { b:"b", strong:"b", i:"i", em:"i", u:"u", s:"s", strike:"s", del:"s", br:"br", div:"div", p:"div" };
-    function walk(src, dst){
+    function walk(src, dst, keepReplyIds){
       src.childNodes.forEach(n=>{
         if(n.nodeType===3){ dst.appendChild(document.createTextNode(n.nodeValue)); return; }
         if(n.nodeType!==1) return;
         const tag = n.tagName.toLowerCase();
         if(tag==="script" || tag==="style") return;
         const to = MAP[tag];
-        if(!to){ walk(n, dst); return; }          // 허용하지 않는 태그는 벗겨내고 내용만 유지
+        if(!to){ walk(n, dst, keepReplyIds); return; }          // 허용하지 않는 태그는 벗겨내고 내용만 유지
         const el = document.createElement(to);
-        if(to!=="br") walk(n, el);
+        if(keepReplyIds && tag==="div"){
+          const id = n.getAttribute("data-reply-id");
+          if(id && /^[a-z0-9-]+$/.test(id)) el.setAttribute("data-reply-id",id);
+        }
+        if(to!=="br") walk(n, el, keepReplyIds);
         dst.appendChild(el);
       });
     }
-    function sanitize(html){
+    function sanitize(html, keepReplyIds=false){
       const doc = new DOMParser().parseFromString("<body>"+(html||"")+"</body>", "text/html");
       const out = document.createElement("div");
-      walk(doc.body, out);
+      walk(doc.body, out, keepReplyIds);
       return out.innerHTML;
     }
-    function toHtml(v){
+    function toHtml(v, keepReplyIds=false){
       if(v==null || v==="") return "";
       v = String(v);
-      return looksHtml(v) ? sanitize(v) : esc(v).replace(/\r?\n/g,"<br>");
+      return looksHtml(v) ? sanitize(v,keepReplyIds) : esc(v).replace(/\r?\n/g,"<br>");
     }
     function toText(v){
       if(!looksHtml(v)) return v||"";
@@ -1259,6 +1564,8 @@
     if(lb.classList.contains("open")){ lb.classList.remove("open"); return; }
     const nm = document.getElementById("name-modal");
     if(nm.classList.contains("open")){ closeModal("name-modal"); return; }
+    const replyMenu = document.querySelector("#memo-modal.open .memo-reply-menu[open]");
+    if(replyMenu){ replyMenu.open = false; replyMenu.querySelector("summary").focus(); return; }
     document.querySelectorAll(".modal-overlay.open").forEach(m=> closeModal(m.id));
   });
 
@@ -1279,6 +1586,7 @@
     document.getElementById("editor-name-btn").textContent = n ? ("작성자: " + n) : "작성자 설정";
   }
   function requireEditor(){
+    if(!calendarReady) return Promise.resolve(null);
     const n = getEditorName();
     if(n) return Promise.resolve(n);
     return new Promise(resolve=>{
@@ -1534,7 +1842,7 @@
           slot.style.cursor = "default";
         }
         cell.appendChild(slot);
-        cell.addEventListener("dblclick", ()=> openPostModalForNew(cellDateStr));
+        cell.addEventListener("dblclick", ()=>{ if(calendarReady) openPostModalForNew(cellDateStr); });
       } else {
         cell.classList.add("muted");
         const head = document.createElement("div");
@@ -1884,6 +2192,9 @@
   }
 
   function openPostModalForEdit(p){
+    if(!calendarReady) return;
+    p = posts.find(post=>post.id===p.id);
+    if(!p) return;
     editingPostId = p.id;
     resetImagePicker();
     imageItems = (p.images || []).map(url=> ({ id:url, kind:"existing", url }));
@@ -2126,6 +2437,7 @@
   }
 
   function openEventModalForEdit(ev){
+    if(!calendarReady) return;
     editingEventId = ev.id;
     document.getElementById("event-modal-title").textContent = isOwner ? "일정 수정" : "일정 내용";
     document.getElementById("event-title").value = ev.title;
@@ -2467,6 +2779,7 @@
   }
 
   function openStoryModalForEdit(s){
+    if(!calendarReady) return;
     editingStoryId = s.id;
     resetStoryImages();
     storyImgItems = (s.images || []).map(url=> ({ id:url, kind:"existing", url }));
@@ -2622,138 +2935,388 @@
   }
 
   function renderWeekSummary(){
-    const box = document.getElementById("week-summary-box");
-    if(!box) return;
-    const { start, end } = weekRangeStr();
-
-    if(currentView === "feed"){
-      const dueThisWeek = posts
-        .filter(p=> p.scheduled_date >= start && p.scheduled_date <= end)
-        .sort((a,b)=> (a.scheduled_date+(a.scheduled_time||"")).localeCompare(b.scheduled_date+(b.scheduled_time||"")));
-      if(dueThisWeek.length === 0){
-        box.innerHTML = `<div class="week-summary-empty">이번 주 업로드 예정인 포스트가 없어요.</div>`;
-        return;
-      }
-      box.innerHTML = `<div class="week-summary-title">이번 주 업로드 ${dueThisWeek.length}건</div><div class="week-summary-list">` +
-        dueThisWeek.map(p=>{
-          const timeLabel = p.scheduled_time ? ` ${p.scheduled_time.slice(0,5)}` : "";
-          return `<button type="button" class="week-summary-item" data-id="${p.id}">
-            <span class="status-badge s-${p.status||"planned"}">${STATUS_LABEL[p.status]||""}</span>
-            <span class="type-badge">${p.post_type==="reels" ? "REELS" : "FEED"}</span>
-            <span class="week-summary-item-due">${p.scheduled_date}${timeLabel}</span>
-          </button>`;
-        }).join("") + `</div>`;
-      box.querySelectorAll(".week-summary-item").forEach(btn=>{
-        btn.addEventListener("click", ()=>{
-          const p = posts.find(x=>x.id===btn.dataset.id);
-          if(p) openPostPreview(p);
-        });
-      });
-    } else {
-      const dueThisWeek = stories
-        .filter(s=> s.scheduled_date >= start && s.scheduled_date <= end)
-        .sort((a,b)=> (a.scheduled_date+(a.scheduled_time||"")).localeCompare(b.scheduled_date+(b.scheduled_time||"")));
-      if(dueThisWeek.length === 0){
-        box.innerHTML = `<div class="week-summary-empty">이번 주 업로드 예정인 스토리가 없어요.</div>`;
-        return;
-      }
-      box.innerHTML = `<div class="week-summary-title">이번 주 업로드 ${dueThisWeek.length}건</div><div class="week-summary-list">` +
-        dueThisWeek.map(s=>{
-          const partColor = categoryColors[s.part] || "#999999";
-          return `<button type="button" class="week-summary-item" data-id="${s.id}">
-            <span class="story-part-badge" style="background:${partColor};">${escapeHtml(partLabel(s.part))}</span>
-            <span class="week-summary-item-title">${escapeHtml(s.title||"")}</span>
-            <span class="week-summary-item-due">${s.scheduled_date.slice(5)} ${(s.scheduled_time||"").slice(0,5)}</span>
-          </button>`;
-        }).join("") + `</div>`;
-      box.querySelectorAll(".week-summary-item").forEach(btn=>{
-        btn.addEventListener("click", ()=>{
-          const s = stories.find(x=>x.id===btn.dataset.id);
-          if(s) openStoryDetail(s);
-        });
-      });
+    const label = document.getElementById("week-summary-title");
+    const list = document.getElementById("week-summary-list");
+    const {start,end} = weekRangeStr();
+    const feed = currentView === "feed";
+    const entries = (feed?posts:stories)
+      .filter(item=>item.scheduled_date>=start && item.scheduled_date<=end)
+      .sort((a,b)=>(a.scheduled_date+(a.scheduled_time||"")).localeCompare(b.scheduled_date+(b.scheduled_time||"")));
+    label.textContent = `이번 주 업로드 ${entries.length}건`;
+    if(!entries.length){
+      list.innerHTML = `<div class="week-summary-empty">이번 주 업로드 예정인 ${feed?"포스트가":"스토리가"} 없어요.</div>`;
+      return;
     }
+    list.innerHTML = entries.map(item=>{
+      const time = item.scheduled_time ? ` ${item.scheduled_time.slice(0,5)}` : "";
+      if(feed){
+        return `<button type="button" class="week-summary-item">
+          <span class="status-badge s-${item.status||"planned"}">${STATUS_LABEL[item.status]||""}</span>
+          <span class="type-badge">${item.post_type==="reels"?"REELS":"FEED"}</span>
+          <span class="week-summary-item-due">${item.scheduled_date}${time}</span>
+        </button>`;
+      }
+      const color = categoryColors[item.part] || "#999999";
+      return `<button type="button" class="week-summary-item">
+        <span class="story-part-badge" style="background:${color};">${escapeHtml(partLabel(item.part))}</span>
+        <span class="week-summary-item-title">${escapeHtml(item.title||"")}</span>
+        <span class="week-summary-item-due">${item.scheduled_date.slice(5)}${time}</span>
+      </button>`;
+    }).join("");
+    const openItem = feed?openPostPreview:openStoryDetail;
+    list.querySelectorAll(".week-summary-item").forEach((button,index)=>{
+      button.addEventListener("click",()=>openItem(entries[index]));
+    });
   }
 
   /* ================= 메모 패널 ================= */
-  function fmtMemoDate(ts){
-    const d = new Date(ts);
-    return `${d.getMonth()+1}.${pad(d.getDate())}`;
+  const memoThreadHeading = "메모 작성·답장 기록";
+  const memoEditor = document.getElementById("memo-content");
+  const memoAuthor = document.getElementById("memo-author");
+  const memoAuthorInput = document.getElementById("memo-original-author");
+  const memoAuthorField = document.getElementById("memo-original-author-field");
+  const memoReplies = document.getElementById("memo-replies");
+  const memoReplyForm = document.getElementById("memo-reply-form");
+  const memoReplyText = document.getElementById("memo-reply-text");
+  const memoReplyEditForm = document.getElementById("memo-reply-edit-form");
+  const memoReplyEditText = document.getElementById("memo-reply-edit-text");
+  let loadedMemoBody = "";
+  let editingMemoReply = null;
+
+  function readMemo(content){
+    const root = document.createElement("div");
+    root.innerHTML = RTE.html(content,true);
+    const records = [...root.children].findLast(block=>
+      block.tagName==="DIV" && block.firstElementChild?.tagName==="B" &&
+      block.firstElementChild.textContent===memoThreadHeading &&
+      block.children[1]?.firstElementChild?.textContent==="작성자");
+    if(!records) return {body:content||"",author:"",replies:[]};
+    const author = records.children[1].children[1]?.textContent || "";
+    const replies = [...records.children].slice(2).filter(row=>row.children.length===4 &&
+      row.firstElementChild?.textContent==="답장").map((row,index)=>{
+        const author = row.children[1].textContent;
+        const at = row.children[2].textContent;
+        return {
+          id:row.dataset.replyId || `legacy-${index}`,
+          author,at,
+          text:RTE.text(`<div>${row.children[3].innerHTML}</div>`).replace(/\n$/,"")
+        };
+      });
+    records.remove();
+    return {body:root.childElementCount?root.innerHTML:root.textContent,author,replies};
   }
+
+  // Keep the thread readable even in versions that only render the original content column.
+  function writeMemo({body,author,replies}){
+    if(!author && !replies.length) return body;
+    const items = replies.map(reply=>
+      `<div data-reply-id="${escapeHtml(reply.id)}"><b>답장</b><div>${escapeHtml(reply.author)}</div><div>${escapeHtml(reply.at)}</div><div>${escapeHtml(reply.text).replace(/\r?\n/g,"<br>")}</div></div>`).join("");
+    return `${RTE.html(body)}<div><b>${memoThreadHeading}</b><div><b>작성자</b><div>${escapeHtml(author)}</div></div>${items}</div>`;
+  }
+
+  function renderMemoReplies(memo){
+    const list = document.getElementById("memo-reply-list");
+    const restoreEditorFocus = document.activeElement===memoReplyEditText;
+    memoReplies.insertBefore(memoReplyEditForm,memoReplyForm);
+    memoReplyEditForm.classList.remove("memo-reply-item-editor");
+    list.replaceChildren();
+    document.getElementById("memo-reply-count").textContent = memo.replies.length;
+    for(const reply of memo.replies){
+      const item = document.createElement("li");
+      const initial = document.createElement("span");
+      initial.className = "memo-reply-initial";
+      initial.setAttribute("aria-hidden","true");
+      initial.textContent = Array.from(reply.author.trim())[0] || "·";
+      const content = document.createElement("div");
+      const meta = document.createElement("div");
+      meta.className = "memo-reply-meta";
+      const name = document.createElement("strong");
+      const date = document.createElement("time");
+      name.textContent = reply.author;
+      date.dateTime = reply.at;
+      date.textContent = fmtStamp(reply.at);
+      meta.append(name,date);
+      const text = document.createElement("div");
+      text.className = "memo-reply-body";
+      text.textContent = reply.text;
+      content.append(meta,text);
+
+      const menu = document.createElement("details");
+      menu.className = "memo-reply-menu";
+      menu.setAttribute("name","memo-reply-actions");
+      const trigger = document.createElement("summary");
+      trigger.setAttribute("aria-label",reply.author+"의 답장 더보기");
+      trigger.textContent = "⋯";
+      const actions = document.createElement("div");
+      actions.className = "memo-reply-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "수정";
+      edit.addEventListener("click",()=>{
+        menu.open = false;
+        if(editingMemoReply?.id===reply.id){
+          memoReplyEditText.focus();
+          return;
+        }
+        closeMemoReplyEditor();
+        editingMemoReply = reply;
+        memoReplyEditText.value = reply.text;
+        memoReplyEditForm.hidden = false;
+        memoReplyForm.hidden = true;
+        placeMemoReplyEditor(item,text);
+        memoReplyEditText.focus();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "삭제";
+      remove.addEventListener("click",async ()=>{
+        menu.open = false;
+        trigger.focus();
+        if(!confirm("이 답장을 삭제할까요?")) return;
+        const selected = editingMemoReply;
+        const closesEditor = selected?.id===reply.id;
+        remove.disabled = true;
+        try{
+          const saved = await changeMemoReply(reply,null);
+          if(saved && closesEditor && editingMemoReply===selected) closeMemoReplyEditor();
+        }catch(error){
+          alert("답장 삭제 실패: "+error.message);
+        }finally{
+          remove.disabled = false;
+        }
+      });
+      actions.append(edit,remove);
+      menu.append(trigger,actions);
+      item.append(initial,content,menu);
+      if(editingMemoReply?.id===reply.id) placeMemoReplyEditor(item,text);
+      list.appendChild(item);
+    }
+    if(restoreEditorFocus) memoReplyEditText.focus({preventScroll:true});
+  }
+
+  function placeMemoReplyEditor(item,text){
+    text.hidden = true;
+    memoReplyEditForm.classList.add("memo-reply-item-editor");
+    item.appendChild(memoReplyEditForm);
+  }
+
+  document.addEventListener("click",event=>{
+    const menu = memoReplies.querySelector(".memo-reply-menu[open]");
+    if(menu && !menu.contains(event.target)) menu.open = false;
+  });
 
   function openMemoModalForNew(){
     editingMemoId = null;
+    loadedMemoBody = "";
+    memoEditor.value = "";
     document.getElementById("memo-modal-title").textContent = "메모 추가";
-    document.getElementById("memo-content").value = "";
+    memoAuthor.textContent = getEditorName() || "저장할 때 작성자 이름을 설정해요.";
+    memoAuthorField.hidden = true;
+    memoAuthorInput.value = "";
+    memoReplies.hidden = true;
     document.getElementById("memo-delete-btn").style.display = "none";
-    setLastEdit("memo-last-edit", null);
+    setLastEdit("memo-last-edit",null);
     openModal("memo-modal");
   }
 
-  function openMemoModalForEdit(m){
-    editingMemoId = m.id;
-    document.getElementById("memo-modal-title").textContent = "메모 수정";
-    document.getElementById("memo-content").value = m.content || "";
+  function openMemoModalForEdit(row,focusReply=false){
+    if(!calendarReady) return;
+    const memo = readMemo(row.content);
+    editingMemoId = row.id;
+    loadedMemoBody = RTE.html(memo.body);
+    memoEditor.value = memo.body;
+    memoAuthor.textContent = memo.author || "작성자 미기록";
+    memoAuthorField.hidden = !!memo.author;
+    memoAuthorInput.value = "";
+    memoReplies.hidden = false;
+    closeMemoReplyEditor();
+    memoReplyText.value = "";
+    renderMemoReplies(memo);
+    document.getElementById("memo-modal-title").textContent = "메모 상세";
     document.getElementById("memo-delete-btn").style.display = "";
-    setLastEdit("memo-last-edit", m);
+    setLastEdit("memo-last-edit",row);
     openModal("memo-modal");
+    if(focusReply) memoReplyText.focus();
   }
 
-  document.getElementById("open-memo-modal-btn").addEventListener("click", openMemoModalForNew);
-  document.getElementById("memo-cancel-btn").addEventListener("click", ()=> closeModal("memo-modal"));
+  async function updateMemo(id,editor,change){
+    for(let attempt=0;attempt<3;attempt++){
+      const {data,error} = await sb.from("cc_memos").select("*").eq("id",id).is("deleted_at",null).maybeSingle();
+      if(error) throw error;
+      if(!data) throw Error("메모를 찾을 수 없어요.");
+      const content = writeMemo(change(readMemo(data.content)));
+      const lastTime = Date.parse(data.updated_at);
+      const updatedAt = Number.isFinite(lastTime) ? Math.max(Date.now(),lastTime+1) : Date.now();
+      let query = sb.from("cc_memos").update({content,updated_by:editor,updated_at:new Date(updatedAt).toISOString()})
+        .eq("id",id).is("deleted_at",null);
+      query = data.updated_at==null?query.is("updated_at",null):query.eq("updated_at",data.updated_at);
+      const result = await query.select("*").maybeSingle();
+      if(result.error) throw result.error;
+      if(result.data) return result.data;
+    }
+    throw Error("다른 변경이 이어지고 있어요. 잠시 후 다시 시도해 주세요.");
+  }
 
-  document.getElementById("memo-form").addEventListener("submit", async e=>{
-    e.preventDefault();
-    const content = document.getElementById("memo-content").value.trim();
-    if(!content) return;
+  function closeMemoReplyEditor(restoreFocus=false){
+    const item = memoReplyEditForm.closest("li");
+    if(item) item.querySelector(".memo-reply-body").hidden = false;
+    editingMemoReply = null;
+    memoReplyEditForm.hidden = true;
+    memoReplyEditText.value = "";
+    memoReplyEditForm.classList.remove("memo-reply-item-editor");
+    memoReplies.insertBefore(memoReplyEditForm,memoReplyForm);
+    memoReplyForm.hidden = false;
+    if(restoreFocus) item?.querySelector("summary").focus();
+  }
+
+  async function changeMemoReply(reply,text){
+    const id = editingMemoId;
     const editor = await requireEditor();
-    if(!editor) return;
-    const stamp = stampFields(editor);
-    if(editingMemoId){
-      const row = Object.assign({ id: editingMemoId, content }, stamp);
-      const { error } = await sb.from("cc_memos").update({ content, ...stamp }).eq("id", editingMemoId);
-      if(error){ alert("수정 실패: "+error.message); return; }
-      upsertLocal(memos, Object.assign({}, memos.find(m=>m.id===editingMemoId), row));
-    } else {
-      const row = Object.assign({ id: uidM(), content }, stamp);
-      const { error } = await sb.from("cc_memos").insert(row);
-      if(error){ alert("저장 실패: "+error.message); return; }
-      upsertLocal(memos, row);
+    if(!editor || !id) return false;
+    const row = await updateMemo(id,editor,memo=>{
+      const index = memo.replies.findIndex(item=>item.id===reply.id);
+      if(index===-1) throw Error("이미 삭제된 답장이에요.");
+      const current = memo.replies[index];
+      if(current.text!==reply.text || current.author!==reply.author || current.at!==reply.at){
+        throw Error("다른 사람이 답장을 수정했어요. 최신 답장을 다시 확인해 주세요.");
+      }
+      if(text===null) memo.replies.splice(index,1);
+      else memo.replies[index] = {...current,text};
+      return memo;
+    });
+    upsertLocal(memos,row);
+    if(editingMemoId===id){
+      renderMemoReplies(readMemo(row.content));
+      setLastEdit("memo-last-edit",row);
     }
     render();
-    closeModal("memo-modal");
+    return true;
+  }
+
+  document.getElementById("memo-reply-edit-cancel").addEventListener("click",()=>closeMemoReplyEditor(true));
+  memoReplyEditForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const reply = editingMemoReply;
+    const text = memoReplyEditText.value.trim();
+    if(!reply || !text) return;
+    const button = e.submitter;
+    button.disabled = true;
+    try{
+      const saved = text===reply.text || await changeMemoReply(reply,text);
+      if(saved && editingMemoReply===reply) closeMemoReplyEditor(true);
+    }catch(error){
+      alert("답장 수정 실패: "+error.message);
+    }finally{
+      button.disabled = false;
+    }
   });
 
-  document.getElementById("memo-delete-btn").addEventListener("click", async ()=>{
+  document.getElementById("open-memo-modal-btn").addEventListener("click",openMemoModalForNew);
+  document.getElementById("memo-cancel-btn").addEventListener("click",()=>closeModal("memo-modal"));
+
+  document.getElementById("memo-form").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const draft = memoEditor.value.trim();
+    if(!draft) return;
+    const body = draft.includes("<") ? draft : `<div>${draft}</div>`;
+    const button = e.submitter;
+    const id = editingMemoId;
+    const original = loadedMemoBody;
+    const legacyAuthor = memoAuthorField.hidden?"":memoAuthorInput.value.trim();
+    button.disabled = true;
+    try{
+      const editor = await requireEditor();
+      if(!editor) return;
+      let row;
+      if(id){
+        row = await updateMemo(id,editor,memo=>{
+          if(RTE.html(memo.body)!==original) throw Error("다른 사람이 메모 본문을 수정했어요. 작성 중인 내용을 복사한 뒤 메모를 다시 열어 주세요.");
+          return {...memo,body,author:memo.author||legacyAuthor};
+        });
+      } else {
+        row = {id:uidM(),content:writeMemo({body,author:editor,replies:[]}),...stampFields(editor)};
+        const {data,error} = await sb.from("cc_memos").insert(row).select("*").single();
+        if(error) throw error;
+        row = data;
+      }
+      upsertLocal(memos,row);
+      render();
+      if(editingMemoId===id) closeModal("memo-modal");
+    }catch(error){
+      alert("저장 실패: "+error.message);
+    }finally{
+      button.disabled = false;
+    }
+  });
+
+  memoReplyForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const id = editingMemoId;
+    const text = memoReplyText.value.trim();
+    if(!id || !text) return;
+    const button = e.submitter;
+    button.disabled = true;
+    try{
+      const author = await requireEditor();
+      if(!author) return;
+      const reply = {id:uidM(),author,at:new Date().toISOString(),text};
+      const row = await updateMemo(id,author,memo=>({...memo,replies:[...memo.replies,reply]}));
+      upsertLocal(memos,row);
+      if(editingMemoId===id){
+        renderMemoReplies(readMemo(row.content));
+        memoReplyText.value = "";
+        setLastEdit("memo-last-edit",row);
+      }
+      render();
+    }catch(error){
+      alert("답장 저장 실패: "+error.message);
+    }finally{
+      button.disabled = false;
+    }
+  });
+
+  document.getElementById("memo-delete-btn").addEventListener("click",async ()=>{
     if(!editingMemoId) return;
     if(!confirm("메모를 삭제할까요? 휴지통으로 이동하며 7일 뒤 완전히 삭제됩니다.")) return;
-    if(!(await softDelete("cc_memos", editingMemoId))) return;
+    if(!(await softDelete("cc_memos",editingMemoId))) return;
     render();
     closeModal("memo-modal");
   });
 
   function renderMemoBoard(){
     const board = document.getElementById("memo-board");
-    if(!board) return;
     board.innerHTML = "";
-    if(memos.length === 0){
-      board.innerHTML = `<div class="memo-sidebar-empty">아직 메모가 없어요. "+ 메모"로 남겨보세요.</div>`;
+    if(!memos.length){
+      if(calendarReady) board.innerHTML = `<div class="memo-sidebar-empty">아직 메모가 없어요. "+ 메모"로 남겨보세요.</div>`;
       return;
     }
-    memos
-      .slice()
-      .sort((a,b)=> (b.created_at||"").localeCompare(a.created_at||""))
-      .forEach(m=>{
-        const note = document.createElement("div");
-        note.className = "memo-sidebar-note";
-        note.innerHTML = RTE.html(m.content || "");
-        const date = document.createElement("div");
-        date.className = "memo-sidebar-date";
-        date.textContent = m.created_at ? fmtMemoDate(m.created_at) : "";
-        note.appendChild(date);
-        note.addEventListener("click", ()=> openMemoModalForEdit(m));
-        board.appendChild(note);
+    for(const row of [...memos].sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""))){
+      const memo = readMemo(row.content);
+      const card = document.createElement("article");
+      card.className = "memo-sidebar-note";
+      const body = document.createElement("div");
+      body.className = "memo-thread-body";
+      body.innerHTML = RTE.html(memo.body);
+      const footer = document.createElement("footer");
+      footer.className = "memo-thread-footer";
+      const meta = document.createElement("span");
+      const created = row.created_at ? fmtStamp(row.created_at).slice(0,10) : "";
+      meta.textContent = [memo.author||"작성자 미기록",created].filter(Boolean).join(" · ");
+      const reply = document.createElement("button");
+      reply.type = "button";
+      reply.className = "memo-thread-reply";
+      reply.textContent = "답장"+(memo.replies.length?" "+memo.replies.length:"");
+      reply.addEventListener("click",event=>{
+        event.stopPropagation();
+        openMemoModalForEdit(row,true);
       });
+      card.addEventListener("click",()=>{
+        if(window.getSelection()?.isCollapsed!==false) openMemoModalForEdit(row);
+      });
+      footer.append(meta,reply);
+      card.append(body,footer);
+      board.appendChild(card);
+    }
   }
 
   /* ================= 권한 =================
@@ -2763,21 +3326,64 @@
   }
 
   /* ================= 데이터 불러오기 + 실시간 동기화 ================= */
-  async function initialLoad(){
-    const [postsRes, eventsRes, storiesRes, memosRes, bpRes] = await Promise.all([
-      sb.from("posts").select("*"),
-      sb.from("events").select("*"),
-      sb.from("stories").select("*"),
-      sb.from("cc_memos").select("*"),
-      sb.from("schedules").select("*")
-    ]);
-    if(bpRes.error){ console.warn("브랜딩플래너 일정 불러오기 실패:", bpRes.error.message); }
-    bpSchedules = (bpRes.data || []).filter(r=> r.share_cc === true);
-    if(postsRes.error || eventsRes.error || storiesRes.error || memosRes.error){
-      console.error(postsRes.error || eventsRes.error || storiesRes.error || memosRes.error);
-      alert("데이터를 불러오지 못했어요. 잠시 후 새로고침해주세요.");
-      return;
+  let calendarCache;
+  let cacheWriteQueued = false;
+
+  function openCalendarCache(){
+    if(!calendarCache){
+      calendarCache = new Promise((resolve,reject)=>{
+        const request = indexedDB.open("folnua-content-calendar",1);
+        request.onupgradeneeded = ()=> request.result.createObjectStore("snapshots");
+        request.onsuccess = ()=> resolve(request.result);
+        request.onerror = request.onblocked = ()=> reject(request.error || Error("Calendar cache unavailable"));
+      });
     }
+    return calendarCache;
+  }
+
+  async function restoreCalendarCache(){
+    try{
+      const db = await openCalendarCache();
+      const snapshot = await new Promise((resolve,reject)=>{
+        const request = db.transaction("snapshots").objectStore("snapshots").get(SUPABASE_URL);
+        request.onsuccess = ()=> resolve(request.result);
+        request.onerror = ()=> reject(request.error);
+      });
+      if(!snapshot || freshCalendarTables.size===5) return;
+      const {posts:cachedPosts,events:cachedEvents,stories:cachedStories,memos:cachedMemos,bpSchedules:cachedSchedules} = snapshot;
+      if(![cachedPosts,cachedEvents,cachedStories,cachedMemos,cachedSchedules].every(Array.isArray)) return;
+      if(!freshCalendarTables.has("posts")) posts = cachedPosts;
+      if(!freshCalendarTables.has("events")) events = cachedEvents;
+      if(!freshCalendarTables.has("stories")) stories = cachedStories;
+      if(!freshCalendarTables.has("cc_memos")) memos = cachedMemos;
+      if(!freshCalendarTables.has("schedules")) bpSchedules = cachedSchedules;
+      hasCalendarCache = true;
+      render();
+      connectionMessage.textContent = retryConnection.hidden
+        ? "마지막으로 불러온 내용을 표시 중이에요. 최신 데이터를 확인하고 있어요."
+        : "마지막으로 불러온 내용을 표시 중이에요. 최신 데이터에 연결하지 못했어요.";
+    }catch{
+      // Loading the shared calendar still works when browser storage is unavailable.
+    }
+  }
+
+  function cacheCalendar(){
+    if(!calendarReady || cacheWriteQueued) return;
+    cacheWriteQueued = true;
+    queueMicrotask(async ()=>{
+      cacheWriteQueued = false;
+      try{
+        const db = await openCalendarCache();
+        db.transaction("snapshots","readwrite").objectStore("snapshots")
+          .put({posts,events,stories,memos,bpSchedules},SUPABASE_URL);
+      }catch{
+        // The database remains the source of truth if the browser cache cannot be saved.
+      }
+    });
+  }
+
+  async function initialLoad(){
+    let loadingRender;
     trash = [];
     const cutoff = Date.now() - TRASH_DAYS*86400000;
     const purge = [];
@@ -2790,22 +3396,39 @@
       });
       return active;
     }
-    posts = split("posts", postsRes.data);
-    events = split("events", eventsRes.data);
-    stories = split("stories", storiesRes.data);
-    memos = split("cc_memos", memosRes.data);
+    async function loadTable(table,apply){
+      const {data,error} = await sb.from(table).select("*");
+      if(error) throw error;
+      freshCalendarTables.add(table);
+      apply(data || []);
+      if(!loadingRender) loadingRender = requestAnimationFrame(()=>{
+        loadingRender = null;
+        render();
+      });
+    }
+    const results = await Promise.allSettled([
+      loadTable("posts",rows=>{ posts = split("posts",rows); }),
+      loadTable("events",rows=>{ events = split("events",rows); }),
+      loadTable("stories",rows=>{ stories = split("stories",rows); }),
+      loadTable("cc_memos",rows=>{ memos = split("cc_memos",rows); }),
+      loadTable("schedules",rows=>{ bpSchedules = rows.filter(row=>row.share_cc===true); })
+        .catch(error=>console.warn("브랜딩플래너 일정 불러오기 실패:",error))
+    ]);
+    if(loadingRender) cancelAnimationFrame(loadingRender);
+    const failure = results.find(result=>result.status==="rejected");
+    if(failure) throw failure.reason;
     purge.forEach(p=>{ sb.from(p.table).delete().eq("id", p.id); if(p.table==="posts" || p.table==="stories") removeStorageImages(p.images); });
     updateTrashBadge();
-    render();
   }
 
   function upsertLocal(arr, row){
     const idx = arr.findIndex(x=>x.id===row.id);
     if(idx>-1) arr[idx] = row; else arr.push(row);
+    cacheCalendar();
   }
   function removeLocal(arr, id){
     const idx = arr.findIndex(x=>x.id===id);
-    if(idx>-1) arr.splice(idx,1);
+    if(idx>-1){ arr.splice(idx,1); cacheCalendar(); }
   }
 
   function applyRealtimeChange(arr, payload, table){
@@ -2820,37 +3443,105 @@
     updateTrashBadge();
   }
 
-  sb.channel("posts-changes")
-    .on("postgres_changes", { event:"*", schema:"public", table:"posts" }, payload=>{
-      applyRealtimeChange(posts, payload, "posts");
-      render();
-    }).subscribe();
-  sb.channel("events-changes")
-    .on("postgres_changes", { event:"*", schema:"public", table:"events" }, payload=>{
-      applyRealtimeChange(events, payload, "events");
-      render();
-    }).subscribe();
-  sb.channel("bp-schedules-changes")
-    .on("postgres_changes", { event:"*", schema:"public", table:"schedules" }, payload=>{
-      if(payload.eventType === "DELETE") removeLocal(bpSchedules, payload.old.id);
-      else if(payload.new.share_cc === true) upsertLocal(bpSchedules, payload.new);
-      else removeLocal(bpSchedules, payload.new.id);
-      render();
-    }).subscribe();
-  sb.channel("stories-changes")
-    .on("postgres_changes", { event:"*", schema:"public", table:"stories" }, payload=>{
-      applyRealtimeChange(stories, payload, "stories");
-      render();
-    }).subscribe();
-  sb.channel("cc-memos-changes")
-    .on("postgres_changes", { event:"*", schema:"public", table:"cc_memos" }, payload=>{
-      applyRealtimeChange(memos, payload, "cc_memos");
-      render();
-    }).subscribe();
+  function subscribeCalendar(){
+    sb.channel("posts-changes")
+      .on("postgres_changes", { event:"*", schema:"public", table:"posts" }, payload=>{
+        applyRealtimeChange(posts, payload, "posts");
+        render();
+      }).subscribe();
+    sb.channel("events-changes")
+      .on("postgres_changes", { event:"*", schema:"public", table:"events" }, payload=>{
+        applyRealtimeChange(events, payload, "events");
+        render();
+      }).subscribe();
+    sb.channel("bp-schedules-changes")
+      .on("postgres_changes", { event:"*", schema:"public", table:"schedules" }, payload=>{
+        if(payload.eventType === "DELETE") removeLocal(bpSchedules, payload.old.id);
+        else if(payload.new.share_cc === true) upsertLocal(bpSchedules, payload.new);
+        else removeLocal(bpSchedules, payload.new.id);
+        render();
+      }).subscribe();
+    sb.channel("stories-changes")
+      .on("postgres_changes", { event:"*", schema:"public", table:"stories" }, payload=>{
+        applyRealtimeChange(stories, payload, "stories");
+        render();
+      }).subscribe();
+    sb.channel("cc-memos-changes")
+      .on("postgres_changes", { event:"*", schema:"public", table:"cc_memos" }, payload=>{
+        applyRealtimeChange(memos, payload, "cc_memos");
+        if(document.getElementById("memo-modal").classList.contains("open")){
+          const row = memos.find(m=>m.id===editingMemoId);
+          if(row){
+            renderMemoReplies(readMemo(row.content));
+            setLastEdit("memo-last-edit",row);
+          }
+        }
+        render();
+      }).subscribe();
+  }
+
+  function loadCalendarSdk(){
+    if(window.supabase?.createClient) return Promise.resolve(window.supabase);
+    return new Promise((resolve,reject)=>{
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+      const timer = setTimeout(finish,10000);
+      function finish(){
+        clearTimeout(timer);
+        script.onload = script.onerror = null;
+        if(window.supabase?.createClient) resolve(window.supabase);
+        else{
+          script.remove();
+          reject(Error("캘린더 연결 도구를 불러오지 못했어요."));
+        }
+      }
+      script.onload = script.onerror = finish;
+      document.head.appendChild(script);
+    });
+  }
 
   /* ================= INIT ================= */
+  const connection = document.getElementById("calendar-connection");
+  const connectionMessage = document.getElementById("calendar-connection-message");
+  const retryConnection = document.getElementById("calendar-retry");
+  const connectedActions = ["open-trash-btn","add-event-btn","add-post-btn","add-story-btn","open-memo-modal-btn"]
+    .map(id=>document.getElementById(id));
+  connectedActions.forEach(button=>button.classList.add("calendar-connection-action"));
+
+  async function connectCalendar(){
+    connectedActions.forEach(button=>{ button.disabled = true; });
+    retryConnection.hidden = true;
+    connectionMessage.textContent = hasCalendarCache
+      ? "마지막으로 불러온 내용을 표시 중이에요. 최신 데이터를 확인하고 있어요."
+      : "일정과 메모를 불러오는 중이에요.";
+    try{
+      if(!sb){
+        const sdk = await loadCalendarSdk();
+        sb = sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      }
+      await initialLoad();
+      calendarReady = true;
+      render();
+      subscribeCalendar();
+      syncCategoryColors();
+      cacheCalendar();
+      connectedActions.forEach(button=>{ button.disabled = false; });
+      connection.hidden = true;
+    }catch(error){
+      calendarReady = false;
+      console.error("캘린더 연결 실패:",error);
+      render();
+      connectionMessage.textContent = hasCalendarCache
+        ? "마지막으로 불러온 내용을 표시 중이에요. 최신 데이터에 연결하지 못했어요."
+        : "최신 데이터에 연결하지 못했어요. 연결을 다시 시도할 수 있어요.";
+      retryConnection.hidden = false;
+    }
+  }
+  retryConnection.addEventListener("click",connectCalendar);
   switchView("feed");
-  initialLoad();
+  render();
+  restoreCalendarCache();
+  connectCalendar();
 
   let resizeTimer = null;
   window.addEventListener("resize", ()=>{
