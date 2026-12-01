@@ -676,13 +676,13 @@
   .day-cell.today .day-num{background:var(--accent);color:#fff;min-width:20px;text-align:center;border-radius:5px;padding:0 3px}
   .day-post-slot{isolation:isolate}
   .event-bar{border-radius:5px}
-  .memo-panel{padding:13px;background:#f7fafc}
+  .memo-panel{padding:17px;background:#f7fafc;box-shadow:none}
   .memo-panel-title{font-size:1rem}
-  .memo-panel-head{gap:7px;margin-bottom:10px}
+  .memo-panel-head{gap:10px;margin-bottom:13px}
   .memo-add-btn{padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--accent);font-weight:700}
   .memo-add-btn:hover{background:var(--soft);border-color:#bbd2e0;color:var(--accent)}
-  .memo-sidebar-board{gap:8px}
-  .memo-sidebar-note{border-radius:9px;border-top:3px solid #d7eaf6;padding:9px 10px 24px;white-space:normal;overflow-wrap:anywhere}
+  .memo-sidebar-board{gap:12px}
+  .memo-sidebar-note{border-radius:9px;padding:12px 13px 11px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
   .memo-sidebar-note:hover{background:#f8fbfd;border-color:#bbd2e0}
   .memo-sidebar-date{font-size:.75rem}
   .memo-sidebar-empty{padding:10px;border:1px dashed var(--line);border-radius:9px;background:var(--surface)}
@@ -723,7 +723,8 @@
     .brand-title{font-size:1.35rem}
     .top-actions{gap:4px}
     .top-actions button,.top-actions .link-btn{min-height:36px;padding:4px 7px;font-size:.75rem}
-    .cal-controls,.memo-panel,.story-day-group{padding:9px}
+    .cal-controls,.story-day-group{padding:9px}
+    .memo-panel{padding:14px}
     #feed-view{padding:6px}
     .day-head{padding:4px 3px}
     .event-bar{font-size:.7rem;padding-inline:3px}
@@ -743,13 +744,12 @@
   @media(max-width:380px){.planner-brand{gap:5px;font-size:.8125rem}.site-nav a{padding-inline:3px;font-size:.675rem}}
 
 
-  /* ---------- 메모 작성자와 답장 ---------- */
-  .memo-sidebar-note{padding:9px 10px 7px}
+  /* ---------- 메모 작성자와 댓글 ---------- */
   .memo-thread-body{min-height:1.6em;overflow-wrap:anywhere}
-  .memo-thread-footer{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
-    margin-top:7px;padding-top:6px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.75rem}
-  .memo-thread-reply{padding:3px 7px;border-radius:6px;background:var(--soft);color:var(--accent);font-weight:700;font-size:.75rem}
-  .memo-thread-reply:hover{background:#dcecf6}
+  .memo-thread-footer{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;
+    margin-top:10px;color:var(--ink-soft);font-size:.6875rem}
+  .memo-thread-reply{margin-left:auto;padding:3px 5px;border-radius:5px;color:var(--accent);font-weight:650;font-size:.6875rem;white-space:nowrap}
+  .memo-thread-reply:hover{background:var(--soft)}
   .memo-author-line{margin:0 0 11px;font-size:.8125rem;color:var(--ink-soft)}
   .memo-author-line strong{margin-left:5px;color:var(--ink)}
   .memo-reply-section{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
@@ -901,18 +901,18 @@
       </div>
     </form>
     <section class="memo-reply-section" id="memo-replies" aria-labelledby="memo-reply-heading" hidden>
-      <h3 class="memo-reply-heading" id="memo-reply-heading">답장 <span class="memo-reply-count" id="memo-reply-count">0</span></h3>
+      <h3 class="memo-reply-heading" id="memo-reply-heading">댓글 <span class="memo-reply-count" id="memo-reply-count">0</span></h3>
       <ul class="memo-reply-list" id="memo-reply-list"></ul>
       <form class="memo-reply-form" id="memo-reply-edit-form" hidden>
-        <textarea id="memo-reply-edit-text" rows="2" aria-label="답장 수정" required></textarea>
+        <textarea id="memo-reply-edit-text" rows="2" aria-label="댓글 수정" required></textarea>
         <div class="memo-reply-edit-actions">
           <button type="button" class="ghost-btn" id="memo-reply-edit-cancel">취소</button>
           <button type="submit" class="primary-btn">수정 저장</button>
         </div>
       </form>
       <form class="memo-reply-form" id="memo-reply-form">
-        <textarea id="memo-reply-text" rows="2" placeholder="메모에 답장을 남겨보세요" aria-label="답장 내용" required></textarea>
-        <button type="submit" class="primary-btn">답장 등록</button>
+        <textarea id="memo-reply-text" rows="2" placeholder="메모에 댓글을 남겨보세요" aria-label="댓글 내용" required></textarea>
+        <button type="submit" class="primary-btn">댓글 등록</button>
       </form>
     </section>
   </div>
@@ -3045,7 +3045,7 @@
       menu.className = "memo-reply-menu";
       menu.setAttribute("name","memo-reply-actions");
       const trigger = document.createElement("summary");
-      trigger.setAttribute("aria-label",reply.author+"의 답장 더보기");
+      trigger.setAttribute("aria-label",reply.author+"의 댓글 더보기");
       trigger.textContent = "⋯";
       const actions = document.createElement("div");
       actions.className = "memo-reply-actions";
@@ -3072,7 +3072,7 @@
       remove.addEventListener("click",async ()=>{
         menu.open = false;
         trigger.focus();
-        if(!confirm("이 답장을 삭제할까요?")) return;
+        if(!confirm("이 댓글을 삭제할까요?")) return;
         const selected = editingMemoReply;
         const closesEditor = selected?.id===reply.id;
         remove.disabled = true;
@@ -3080,7 +3080,7 @@
           const saved = await changeMemoReply(reply,null);
           if(saved && closesEditor && editingMemoReply===selected) closeMemoReplyEditor();
         }catch(error){
-          alert("답장 삭제 실패: "+error.message);
+          alert("댓글 삭제 실패: "+error.message);
         }finally{
           remove.disabled = false;
         }
@@ -3175,10 +3175,10 @@
     if(!editor || !id) return false;
     const row = await updateMemo(id,editor,memo=>{
       const index = memo.replies.findIndex(item=>item.id===reply.id);
-      if(index===-1) throw Error("이미 삭제된 답장이에요.");
+      if(index===-1) throw Error("이미 삭제된 댓글이에요.");
       const current = memo.replies[index];
       if(current.text!==reply.text || current.author!==reply.author || current.at!==reply.at){
-        throw Error("다른 사람이 답장을 수정했어요. 최신 답장을 다시 확인해 주세요.");
+        throw Error("다른 사람이 댓글을 수정했어요. 최신 댓글을 다시 확인해 주세요.");
       }
       if(text===null) memo.replies.splice(index,1);
       else memo.replies[index] = {...current,text};
@@ -3205,7 +3205,7 @@
       const saved = text===reply.text || await changeMemoReply(reply,text);
       if(saved && editingMemoReply===reply) closeMemoReplyEditor(true);
     }catch(error){
-      alert("답장 수정 실패: "+error.message);
+      alert("댓글 수정 실패: "+error.message);
     }finally{
       button.disabled = false;
     }
@@ -3269,7 +3269,7 @@
       }
       render();
     }catch(error){
-      alert("답장 저장 실패: "+error.message);
+      alert("댓글 저장 실패: "+error.message);
     }finally{
       button.disabled = false;
     }
@@ -3305,7 +3305,7 @@
       const reply = document.createElement("button");
       reply.type = "button";
       reply.className = "memo-thread-reply";
-      reply.textContent = "답장"+(memo.replies.length?" "+memo.replies.length:"");
+      reply.textContent = "댓글"+(memo.replies.length?" "+memo.replies.length:"");
       reply.addEventListener("click",event=>{
         event.stopPropagation();
         openMemoModalForEdit(row,true);
