@@ -29,6 +29,7 @@
     --today-bg:#e7f2f9;
     --today-ink:#284d66;
     --weekend:#E03131;
+    --saturday:#1C7ED6;
     --radius:8px;
     --accent:#345b74;
     --soft:#eaf3f8;
@@ -205,6 +206,7 @@
   .day-head{ display:flex; justify-content:space-between; align-items:center; padding:5px 8px 3px; flex-shrink:0; }
   .day-num{ font-size:12.5px; font-weight:600; color:var(--ink-soft); }
   .day-num.weekend{ color:var(--weekend); }
+  .weekday-row span.weekend.sat,.day-num.weekend.sat{ color:var(--saturday); }
   .day-cell.today .day-num{ color:var(--today-ink); font-weight:700; }
   .day-post-slot{
     position:relative; width:100%; aspect-ratio:4/5;
@@ -790,6 +792,34 @@
     .memo-thread-reply,.memo-reply-actions button,.memo-reply-form button{min-height:36px}
     .memo-reply-menu summary{width:36px;height:34px}
     .memo-reply-form textarea{font-size:1rem}
+  }
+
+  /* ===== 모바일 전용 간소화 (760px 이하 · PC 화면은 그대로) ===== */
+  .m-event-list{display:none}
+  @media (max-width:760px){
+    .top{min-height:0;padding:0;margin:0 0 8px;background:none;border:0;box-shadow:none;overflow:visible;flex-direction:row;align-items:center}
+    .top .brand-title{display:none}
+    .top-actions{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;padding:1px 1px 3px}
+    .top-actions::-webkit-scrollbar{display:none}
+    .top-actions > *{flex:none}
+    #add-post-btn,#add-story-btn{order:-2}
+    #add-event-btn{order:-1}
+    .cal-controls{padding:6px 8px;margin-bottom:8px}
+    .month-nav{width:100%;justify-content:space-between}
+    .month-title{flex:1;text-align:center}
+    .week-summary-box{margin-bottom:8px}
+    .event-bar{height:4px;padding:0;font-size:0;border-radius:2px;pointer-events:none}
+    .day-head{padding:3px 3px 2px}
+    .day-num{font-size:12px}
+    .m-event-list{display:block;margin-top:8px;padding:8px 4px 2px;border-top:1px solid var(--line)}
+    .m-event-list[hidden]{display:none}
+    .m-event-head{font-size:.75rem;font-weight:700;color:var(--ink-soft);margin:0 4px 4px}
+    .m-event-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 6px;border-radius:8px;text-align:left;background:none;border:0;color:var(--ink);font-size:.8125rem}
+    .m-event-row:hover,.m-event-row:active{background:var(--soft)}
+    .m-event-row i{flex:none;width:10px;height:10px;border-radius:3px}
+    .m-event-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+    .m-event-date{flex:none;font-size:.75rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+    #story-filter-row{overflow-x:auto;scrollbar-width:none}
   }
 </style>
 </head>
@@ -1752,6 +1782,7 @@
       const span = document.createElement("span");
       span.textContent = w;
       if(i===0||i===6) span.classList.add("weekend");
+      if(i===6) span.classList.add("sat");
       row.appendChild(span);
     });
   }
@@ -1803,7 +1834,7 @@
         const head = document.createElement("div");
         head.className = "day-head";
         const numEl = document.createElement("span");
-        numEl.className = "day-num" + ((weekday===0||weekday===6) ? " weekend" : "");
+        numEl.className = "day-num" + ((weekday===0||weekday===6) ? " weekend" : "") + (weekday===6 ? " sat" : "");
         numEl.textContent = dayNum;
         head.appendChild(numEl);
         cell.appendChild(head);
@@ -1844,6 +1875,10 @@
         }
         cell.appendChild(slot);
         cell.addEventListener("dblclick", ()=>{ if(calendarReady) openPostModalForNew(cellDateStr); });
+        // 모바일은 더블탭이 어려워서, 포스트가 없는 날짜를 한 번 탭하면 새 포스트 등록
+        cell.addEventListener("click", ()=>{
+          if(calendarReady && !dayPosts.length && window.matchMedia("(max-width:760px)").matches) openPostModalForNew(cellDateStr);
+        });
       } else {
         cell.classList.add("muted");
         const head = document.createElement("div");
@@ -1863,7 +1898,10 @@
 
     /* ---- 일정(행사/이슈) 막대: 주 단위로 겹치지 않게 레인 배정, 모든 일정을 막대로 표시 ---- */
     const wrapRect = document.getElementById("month-grid-wrap").getBoundingClientRect();
-    const BAR_H = 20, BAR_GAP = 3;
+    // 모바일(760px 이하)에서는 일정 막대를 얇은 선으로 줄이고, 제목은 아래 '이번 달 일정' 목록에서 보여줌
+    const isMobileCal = window.matchMedia("(max-width:760px)").matches;
+    const BAR_H = isMobileCal ? 4 : 20, BAR_GAP = isMobileCal ? 2 : 3;
+    const BAR_INSET = isMobileCal ? 2 : 4;
 
     weekDates.forEach(week=>{
       const validWeek = week.filter(Boolean);
@@ -1910,8 +1948,8 @@
         const endRect = endCell.getBoundingClientRect();
         const bar = document.createElement("div");
         bar.className = "event-bar";
-        bar.style.left = (startRect.left - wrapRect.left + 4) + "px";
-        bar.style.width = (endRect.right - startRect.left - 8) + "px";
+        bar.style.left = (startRect.left - wrapRect.left + BAR_INSET) + "px";
+        bar.style.width = (endRect.right - startRect.left - BAR_INSET*2) + "px";
         bar.style.top = (baseTop + seg.lane*(BAR_H+BAR_GAP)) + "px";
         bar.style.background = eventColor(seg.ev);
         bar.style.color = readableTextColor(eventColor(seg.ev));
@@ -1919,6 +1957,40 @@
         bar.addEventListener("click", e=>{ e.stopPropagation(); if(seg.ev.readonly) openBpEvent(seg.ev); else openEventModalForEdit(seg.ev); });
         barsLayer.appendChild(bar);
       });
+    });
+    renderMobileEventList();
+  }
+
+  // 모바일 전용: 이번 달 일정(행사·이슈) 목록 — PC에서는 CSS로 숨김
+  function renderMobileEventList(){
+    let box = document.getElementById("m-event-list");
+    if(!box){
+      box = document.createElement("div");
+      box.id = "m-event-list"; box.className = "m-event-list";
+      document.getElementById("month-grid-wrap").insertAdjacentElement("afterend", box);
+    }
+    box.innerHTML = "";
+    const y = curMonth.getFullYear(), m = curMonth.getMonth();
+    const first = dstr(new Date(y,m,1)), last = dstr(new Date(y,m+1,0));
+    const evs = allEvents().filter(ev=> ev.end_date >= first && ev.start_date <= last)
+      .sort((a,b)=> a.start_date.localeCompare(b.start_date) || a.end_date.localeCompare(b.end_date));
+    box.hidden = evs.length===0;
+    if(!evs.length) return;
+    const head = document.createElement("div");
+    head.className = "m-event-head";
+    head.textContent = `이번 달 일정 ${evs.length}`;
+    box.appendChild(head);
+    const md = s=>{ const p=s.split("-"); return `${+p[1]}.${+p[2]}`; };
+    evs.forEach(ev=>{
+      const row = document.createElement("button");
+      row.type = "button"; row.className = "m-event-row";
+      const dot = document.createElement("i"); dot.style.background = eventColor(ev);
+      const title = document.createElement("span"); title.className = "m-event-title"; title.textContent = ev.title;
+      const date = document.createElement("span"); date.className = "m-event-date";
+      date.textContent = ev.start_date===ev.end_date ? md(ev.start_date) : `${md(ev.start_date)} – ${md(ev.end_date)}`;
+      row.append(dot, title, date);
+      row.addEventListener("click", ()=>{ if(ev.readonly) openBpEvent(ev); else openEventModalForEdit(ev); });
+      box.appendChild(row);
     });
   }
 
