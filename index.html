@@ -554,6 +554,14 @@
   .ig-pin{ position:absolute; top:6px; left:6px; font-size:12px; filter:drop-shadow(0 0 2px rgba(0,0,0,.5)); }
   .pin-toggle{ display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none; }
   .pin-toggle input{ width:16px; height:16px; accent-color:#1A1A1A; margin:0; }
+  .pin-toggle .pin-sub{ font-size:11.5px; color:var(--ink-faint); }
+  .day-post-slot .slot-archived{
+    position:absolute; bottom:5px; left:5px; background:rgba(255,255,255,0.92); color:#52616f;
+    font-size:10px; font-weight:700; padding:1px 6px; border-radius:9px; letter-spacing:-.01em;
+  }
+  .day-post-slot.is-archived img{ filter:saturate(.55) brightness(1.04); }
+  .ig-archived-note{ padding:10px 14px; text-align:center; font-size:11.5px; color:#8a96a0; border-top:1px solid #efefef; }
+  .preview-archived{ display:inline-block; margin-left:6px; font-size:11px; font-weight:700; color:#52616f; background:#eef2f5; padding:1px 7px; border-radius:9px; }
   .ig-stat-tag{ position:absolute; left:5px; bottom:5px; font-size:9.5px; font-weight:600; padding:1px 5px; border-radius:3px; background:rgba(255,255,255,.92); color:var(--ink-soft); }
   .ig-post{ border-bottom:1px solid var(--line); padding-bottom:16px; cursor:pointer; }
   .ig-post-head{ display:flex; align-items:center; gap:8px; padding:14px 16px; font-size:12.5px; font-weight:700; }
@@ -1048,6 +1056,9 @@
       <div class="field-row">
         <label class="pin-toggle"><input type="checkbox" id="post-pinned"><span>📌 피드 미리보기 상단에 고정 (최대 3개)</span></label>
       </div>
+      <div class="field-row">
+        <label class="pin-toggle"><input type="checkbox" id="post-archived"><span>🗂 보관하기 <span class="pin-sub">— 피드 미리보기에서만 숨기고, 캘린더에는 그대로 남아요</span></span></label>
+      </div>
       <div class="field-row split">
         <div>
           <label class="field-label">업로드 예정일</label>
@@ -1154,6 +1165,7 @@
         </div>
         <div class="preview-actions">
           <button type="button" class="ghost-btn" id="preview-close-btn">닫기</button>
+          <button type="button" class="ghost-btn owner-only" id="preview-archive-btn">보관하기</button>
           <button type="button" class="primary-btn owner-only" id="preview-edit-btn">수정</button>
         </div>
       </div>
@@ -1854,6 +1866,12 @@
           const dot = document.createElement("span");
           dot.className = "slot-status-dot status-dot s-"+p0.status;
           slot.appendChild(dot);
+          if(p0.archived){
+            slot.classList.add("is-archived");
+            const ar = document.createElement("span");
+            ar.className = "slot-archived"; ar.textContent = "보관";
+            slot.appendChild(ar);
+          }
           if(imgs.length > 1){
             slot.insertAdjacentHTML("beforeend", carouselIconHTML());
           }
@@ -2007,7 +2025,7 @@
   /* ================= 인스타 피드 미리보기 (최신순) ================= */
     function igSorted(){
     return posts
-      .slice()
+      .filter(p=> !p.archived)   // 보관한 포스트는 피드 미리보기에서 제외 (캘린더에는 그대로)
       .sort((a,b)=>{
         if(!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;   // 상단 고정 먼저
         return ((b.scheduled_date||"")+(b.scheduled_time||"")).localeCompare((a.scheduled_date||"")+(a.scheduled_time||""));
@@ -2015,10 +2033,12 @@
   }
   function renderIg(){
     const list = igSorted();
-    
+    const archivedCount = posts.filter(p=> p.archived).length;
+    document.getElementById("ig-count").textContent = list.length;
     const box = document.getElementById("ig-content");
     box.innerHTML = "";
-    if(!list.length){ box.innerHTML = '<div class="ig-empty">표시할 포스트가 없어요.</div>'; return; }
+    const archivedNote = ()=>{ if(archivedCount){ const n=document.createElement("div"); n.className="ig-archived-note"; n.textContent=`🗂 보관한 포스트 ${archivedCount}개는 숨겨져 있어요`; box.appendChild(n); } };
+    if(!list.length){ box.innerHTML = '<div class="ig-empty">표시할 포스트가 없어요.</div>'; archivedNote(); return; }
     const grid = document.createElement("div"); grid.className = "ig-grid";
     list.forEach(p=>{
       const c = document.createElement("div");
@@ -2031,6 +2051,7 @@
       grid.appendChild(c);
     });
     box.appendChild(grid);
+    archivedNote();
   }
   document.getElementById("open-ig-btn").addEventListener("click", ()=>{ renderIg(); openModal("ig-modal"); });
   document.getElementById("ig-close-btn").addEventListener("click", ()=> closeModal("ig-modal"));
@@ -2176,6 +2197,7 @@
 
   function renderPreview(){
     if(!previewPost) return;
+    document.querySelectorAll(".preview-archived").forEach(el=> el.remove());
     const imgs = previewPost.images || [];
     if(previewIndex >= imgs.length) previewIndex = 0;
 
@@ -2214,6 +2236,10 @@
     const badge = document.getElementById("preview-status-badge");
     badge.className = "status-badge s-"+previewPost.status;
     badge.textContent = STATUS_LABEL[previewPost.status] || "";
+    const typeEl = document.getElementById("preview-type");
+    if(previewPost.archived){ const a=document.createElement("span"); a.className="preview-archived"; a.textContent="🗂 보관됨"; typeEl.after(a); }
+    else { const old=document.querySelector(".preview-archived"); if(old) old.remove(); }
+    document.getElementById("preview-archive-btn").textContent = previewPost.archived ? "보관 해제" : "보관하기";
   }
 
   function previewStep(delta){
@@ -2228,6 +2254,20 @@
   document.getElementById("preview-next").addEventListener("click", ()=> previewStep(1));
   document.getElementById("preview-close-x").addEventListener("click", ()=> closeModal("post-preview-modal"));
   document.getElementById("preview-close-btn").addEventListener("click", ()=> closeModal("post-preview-modal"));
+  document.getElementById("preview-archive-btn").addEventListener("click", async ()=>{
+    if(!previewPost || !isOwner) return;
+    const editor = await requireEditor();
+    if(!editor) return;
+    const next = !previewPost.archived;
+    const patch = { archived: next, ...stampFields(editor) };
+    if(next) patch.pinned = false;   // 보관하면 상단 고정도 해제
+    const { error } = await sb.from("posts").update(patch).eq("id", previewPost.id);
+    if(error){ alert((/archived/.test(error.message) ? "Supabase에서 보관 기능 SQL을 먼저 실행해주세요.\n" : "") + "보관 처리 실패: "+error.message); return; }
+    Object.assign(previewPost, patch);
+    upsertLocal(posts, previewPost);
+    renderPreview();
+    render();
+  });
   document.getElementById("preview-edit-btn").addEventListener("click", ()=>{
     if(!previewPost) return;
     closeModal("post-preview-modal");
@@ -2257,6 +2297,7 @@
     document.getElementById("post-time").value = "";
     document.getElementById("post-caption").value = "";
     document.getElementById("post-pinned").checked = false;
+    document.getElementById("post-archived").checked = false;
     setStatusSelect("planned");
     document.getElementById("post-delete-btn").style.display = "none";
     setLastEdit("post-last-edit", null);
@@ -2278,6 +2319,7 @@
     document.getElementById("post-time").value = (p.scheduled_time || "").slice(0,5);
     document.getElementById("post-caption").value = p.caption || "";
     document.getElementById("post-pinned").checked = !!p.pinned;
+    document.getElementById("post-archived").checked = !!p.archived;
     setStatusSelect(p.status || "planned");
     document.getElementById("post-delete-btn").style.display = isOwner ? "" : "none";
     setLastEdit("post-last-edit", p);
@@ -2351,25 +2393,26 @@
     try{ images = await resolveImageUrls(); }
     catch(err){ return; }
 
-    const pinned = document.getElementById("post-pinned").checked;
-    if(pinned && posts.filter(x=> x.pinned && x.id!==editingPostId).length >= 3){
+    const archived = document.getElementById("post-archived").checked;
+    const pinned = document.getElementById("post-pinned").checked && !archived;   // 보관하면 상단 고정은 자동 해제
+    if(pinned && posts.filter(x=> x.pinned && !x.archived && x.id!==editingPostId).length >= 3){
       alert("상단 고정은 최대 3개까지 가능해요. 다른 포스트의 고정을 먼저 해제해 주세요.");
       return;
     }
     if(editingPostId){
       const oldPost = posts.find(x=>x.id===editingPostId);
       const post_type = selectedPostType;
-      const row = Object.assign({ id: editingPostId, images, caption, scheduled_date: date, scheduled_time: time, status, post_type, pinned }, stamp);
+      const row = Object.assign({ id: editingPostId, images, caption, scheduled_date: date, scheduled_time: time, status, post_type, pinned, archived }, stamp);
       const { error } = await sb.from("posts").update({
-        images, caption, scheduled_date: date, scheduled_time: time, status, post_type, pinned, ...stamp
+        images, caption, scheduled_date: date, scheduled_time: time, status, post_type, pinned, archived, ...stamp
       }).eq("id", editingPostId);
-      if(error){ alert("수정 실패: "+error.message); return; }
+      if(error){ alert((/archived/.test(error.message) ? "Supabase에서 보관 기능 SQL을 먼저 실행해주세요.\n" : "") + "수정 실패: "+error.message); return; }
       if(oldPost) removeStorageImages((oldPost.images||[]).filter(u=> !images.includes(u)));
       upsertLocal(posts, row);
     } else {
-      const row = Object.assign({ id: uidP(), images, caption, scheduled_date: date, scheduled_time: time, status, post_type: selectedPostType, pinned }, stamp);
+      const row = Object.assign({ id: uidP(), images, caption, scheduled_date: date, scheduled_time: time, status, post_type: selectedPostType, pinned, archived }, stamp);
       const { error } = await sb.from("posts").insert(row);
-      if(error){ alert("저장 실패: "+error.message); return; }
+      if(error){ alert((/archived/.test(error.message) ? "Supabase에서 보관 기능 SQL을 먼저 실행해주세요.\n" : "") + "저장 실패: "+error.message); return; }
       upsertLocal(posts, row);
     }
     render();
