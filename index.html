@@ -130,6 +130,15 @@
   .view-tab-btn:hover{background:var(--soft);color:var(--accent)}
   .view-tab-btn.sel{background:#e6f1f8;border-color:#d4e5ef;color:#284d66;font-weight:750}
   .tab-icon{display:inline-grid;place-items:center;width:20px;color:var(--accent);font-size:1.05em}
+  /* 대분류(계정) · 소분류(피드/스토리) */
+  .acct-group{display:grid;gap:3px}
+  .acct-group + .acct-group{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .acct-label{padding:2px 10px 3px;font-size:.75rem;font-weight:750;color:var(--ink-soft);letter-spacing:-.01em}
+  .acct-group .view-tab-btn{padding-left:18px}
+  .account-chip{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;background:#e6f1f8;color:#284d66;font-size:.8125rem;font-weight:700;letter-spacing:-.01em;vertical-align:middle}
+  .account-chip.with{background:#f3ece4;color:#7a5a3a}
+  .sn-short{display:none}
+  @media(max-width:760px){ .sn-long{display:none} .sn-short{display:inline} }
   .site-nav{display:grid;gap:5px;margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
   .site-nav a{display:flex;align-items:center;gap:6px;padding:5px 9px;color:var(--ink-soft);border-radius:7px;text-decoration:none;font-size:.8125rem}
   .site-nav a:hover{background:var(--soft);color:var(--accent)}
@@ -724,7 +733,12 @@
     }
     .planner-brand{margin:0;font-size:14px}
     .planner-mark{width:28px;height:28px}
-    .view-tabs{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    .view-tabs{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .acct-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+    .acct-group + .acct-group{margin:0;padding:0 0 0 6px;border-top:0;border-left:1px solid var(--line)}
+    .acct-label{grid-column:1/-1;padding:0 2px;font-size:.6875rem}
+    .acct-group .view-tab-btn{padding-left:4px;min-height:36px}
+    .account-chip{font-size:.6875rem;padding:2px 7px;margin-left:5px}
     .view-tab-btn{min-height:42px;justify-content:center;padding:4px;gap:4px;font-size:.8125rem}
     .tab-icon{width:16px}
     .site-nav{grid-column:2;grid-row:1;grid-auto-flow:column;gap:3px;margin:0;border:0;padding:0}
@@ -836,18 +850,27 @@
   <aside class="planner-rail">
     <div class="planner-brand"><span class="planner-mark" aria-hidden="true">📷</span><span>Content Calendar</span></div>
     <nav class="view-tabs" aria-label="콘텐츠 캘린더 메뉴">
-      <button type="button" class="view-tab-btn sel" id="tab-feed-btn"><span class="tab-icon" aria-hidden="true">▦</span>피드</button>
-      <button type="button" class="view-tab-btn" id="tab-story-btn"><span class="tab-icon" aria-hidden="true">▤</span>스토리</button>
+      <div class="acct-group" role="group" aria-labelledby="acct-label-official">
+        <div class="acct-label" id="acct-label-official">공식 계정</div>
+        <button type="button" class="view-tab-btn sel" data-account="official" data-view="feed"><span class="tab-icon" aria-hidden="true">▦</span>피드</button>
+        <button type="button" class="view-tab-btn" data-account="official" data-view="story"><span class="tab-icon" aria-hidden="true">▤</span>스토리</button>
+      </div>
+      <div class="acct-group" role="group" aria-labelledby="acct-label-with">
+        <div class="acct-label" id="acct-label-with">위드 폴뉴아</div>
+        <button type="button" class="view-tab-btn" data-account="with" data-view="feed"><span class="tab-icon" aria-hidden="true">▦</span>피드</button>
+        <button type="button" class="view-tab-btn" data-account="with" data-view="story"><span class="tab-icon" aria-hidden="true">▤</span>스토리</button>
+      </div>
     </nav>
     <nav class="site-nav" aria-label="관련 사이트">
-      <a href="https://moineauseoul.github.io/branding-planner/">Branding Planner</a>
-      <a href="https://www.instagram.com/folnua_official/" target="_blank" rel="noopener noreferrer">공식 인스타그램</a>
+      <a href="https://moineauseoul.github.io/branding-planner/"><span class="sn-long">Branding Planner</span><span class="sn-short">플래너</span></a>
+      <a href="https://www.instagram.com/folnua_official/" target="_blank" rel="noopener noreferrer"><span class="sn-long">공식 인스타그램</span><span class="sn-short">공식 IG</span></a>
+      <a href="https://www.instagram.com/with.folnua/" target="_blank" rel="noopener noreferrer"><span class="sn-long">위드 폴뉴아 인스타그램</span><span class="sn-short">위드 IG</span></a>
     </nav>
   </aside>
 
   <main class="wrap">
     <header class="top">
-      <h1 class="brand-title">Content Calendar</h1>
+      <h1 class="brand-title">Content Calendar <span class="account-chip" id="account-chip">공식 계정</span></h1>
       <div class="top-actions">
       <button type="button" class="link-btn" id="editor-name-btn" title="작성자 이름 변경"></button>
       <button type="button" class="outline-btn view-only-feed" id="open-ig-btn">📱 피드 미리보기</button>
@@ -1150,8 +1173,8 @@
       </div>
       <div class="preview-side">
         <div class="preview-header">
-          <div class="preview-avatar" role="img" aria-label="folnua_official"></div>
-          <div class="preview-username">folnua_official</div>
+          <div class="preview-avatar" id="preview-avatar" role="img" aria-label="folnua_official"></div>
+          <div class="preview-username" id="preview-username">folnua_official</div>
         </div>
         <div class="preview-body">
           <div class="preview-type-wrap"><span class="preview-type" id="preview-type"></span></div>
@@ -1178,7 +1201,7 @@
   <div class="phone-frame">
     <div class="ig-top">
       <svg id="ig-close-btn" viewBox="0 0 24 24" aria-label="닫기"><polyline points="15 18 9 12 15 6"></polyline></svg>
-      <span class="ig-user">folnua_official</span>
+      <span class="ig-user" id="ig-user">folnua_official</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path><polyline points="9.5 11 11.2 12.7 14.5 9.5"></polyline></svg>
       <button type="button" class="ig-more" aria-hidden="true">•••</button>
     </div>
@@ -1186,7 +1209,7 @@
       <div class="ig-profile">
         <div class="ig-avatar"></div>
         <div class="ig-profile-r">
-          <div class="ig-name">Folnua 폴뉴아</div>
+          <div class="ig-name" id="ig-name">Folnua 폴뉴아</div>
           <div class="ig-stats">
             <div><b id="ig-count">-</b>게시물</div>
             <div><b>-</b>팔로워</div>
@@ -1194,7 +1217,7 @@
           </div>
         </div>
       </div>
-      <div class="ig-info">
+      <div class="ig-info" id="ig-info">
         <div class="ig-cat">브랜드</div>
         <div>Folnua means “For you alone”.</div>
         <div class="ig-sub">번역 보기</div>
@@ -1294,6 +1317,9 @@
   let selectedStoryPart = null; // 'branding' | 'marketing'
   let selectedStoryExtras = { link:false, regram:false, countdown:false };
   let currentView = "feed"; // 'feed' | 'story'
+  // 주소(#with-story 등)로 처음 열 계정·화면 결정 → 새로고침해도 같은 화면
+  let currentAccount = (()=>{ const m = (location.hash||"").match(/^#(official|with)-(feed|story)$/); if(m){ currentView = m[2]; return m[1]; } return "official"; })();
+  let loadToken = 0;
 
   const STORY_STATUS_LABEL = { planned:"예정", posted:"업로드완료" };
 
@@ -2057,18 +2083,61 @@
   document.getElementById("ig-close-btn").addEventListener("click", ()=> closeModal("ig-modal"));
   document.getElementById("ig-modal").addEventListener("click", e=>{ if(e.target.id==="ig-modal") closeModal("ig-modal"); });
 
+  /* ================= 계정(공식 / 위드 폴뉴아) ================= */
+  // 피드·스토리·일정·메모는 계정별로 따로 저장 (account 칸) · 브랜딩 플래너 공유 일정과 카테고리 색은 두 계정 공용
+  const ACCOUNTS = {
+    official: { label:"공식 계정", handle:"folnua_official", name:"Folnua 폴뉴아" },
+    with:     { label:"위드 폴뉴아", handle:"with.folnua", name:"with folnua", bio:["We are team @folnua_official","팀 폴뉴아의 일상을 기록합니다."] }
+  };
+  const OFFICIAL_INFO = document.getElementById("ig-info").innerHTML;
+  const acctOf = r => (r && r.account) || "official";
+  const acctField = ()=> currentAccount==="official" ? {} : { account: currentAccount };   // 공식 계정은 기본값 그대로
+  function applyAccountProfile(){
+    const a = ACCOUNTS[currentAccount];
+    const chip = document.getElementById("account-chip");
+    chip.textContent = a.label; chip.classList.toggle("with", currentAccount==="with");
+    document.getElementById("preview-username").textContent = a.handle;
+    document.getElementById("preview-avatar").setAttribute("aria-label", a.handle);
+    document.getElementById("ig-user").textContent = a.handle;
+    document.getElementById("ig-name").textContent = a.name;
+    const info = document.getElementById("ig-info");
+    if(currentAccount==="official") info.innerHTML = OFFICIAL_INFO;
+    else { info.innerHTML = ""; a.bio.forEach(line=>{ const d = document.createElement("div"); d.textContent = line; info.appendChild(d); }); }
+    document.title = currentAccount==="official" ? "Content Calendar" : `Content Calendar · ${a.label}`;
+  }
+  function saveRoute(){
+    try{ history.replaceState(null, "", (currentAccount==="official" && currentView==="feed") ? location.pathname + location.search : `#${currentAccount}-${currentView}`); }catch(e){}
+  }
+  function switchAccount(account, view){
+    if(!ACCOUNTS[account]) return;
+    if(account===currentAccount){ switchView(view||currentView); return; }
+    currentAccount = account;
+    loadToken++;
+    posts = []; events = []; stories = []; memos = []; trash = [];
+    freshCalendarTables.clear(); hasCalendarCache = false;
+    applyAccountProfile();
+    switchView(view||currentView);
+    updateTrashBadge();
+    render();
+    restoreCalendarCache();
+    if(sb && calendarReady){
+      const token = loadToken;
+      initialLoad().then(()=>{ if(token!==loadToken) return; render(); cacheCalendar(); })
+        .catch(err=>{ console.error("계정 데이터 불러오기 실패:", err); connectCalendar(); });
+    }
+  }
+
   /* ================= 뷰 전환 (피드/스토리) ================= */
   function switchView(view){
     currentView = view;
-    document.getElementById("tab-feed-btn").classList.toggle("sel", view==="feed");
-    document.getElementById("tab-story-btn").classList.toggle("sel", view==="story");
+    document.querySelectorAll(".view-tab-btn[data-view]").forEach(b=> b.classList.toggle("sel", b.dataset.account===currentAccount && b.dataset.view===view));
+    saveRoute();
     document.querySelectorAll(".view-only-feed").forEach(el=> el.classList.toggle("view-hide", view!=="feed"));
     document.querySelectorAll(".view-only-story").forEach(el=> el.classList.toggle("view-hide", view!=="story"));
     document.querySelectorAll(".owner-only").forEach(el=> el.classList.toggle("owner-only-hidden", !isOwner));
     renderWeekSummary();
   }
-  document.getElementById("tab-feed-btn").addEventListener("click", ()=> switchView("feed"));
-  document.getElementById("tab-story-btn").addEventListener("click", ()=> switchView("story"));
+  document.querySelectorAll(".view-tab-btn[data-view]").forEach(b=> b.addEventListener("click", ()=> switchAccount(b.dataset.account, b.dataset.view)));
 
   /* ================= POST MODAL ================= */
   function setStatusSelect(status){
@@ -2410,7 +2479,7 @@
       if(oldPost) removeStorageImages((oldPost.images||[]).filter(u=> !images.includes(u)));
       upsertLocal(posts, row);
     } else {
-      const row = Object.assign({ id: uidP(), images, caption, scheduled_date: date, scheduled_time: time, status, post_type: selectedPostType, pinned, archived }, stamp);
+      const row = Object.assign({ id: uidP(), images, caption, scheduled_date: date, scheduled_time: time, status, post_type: selectedPostType, pinned, archived }, acctField(), stamp);
       const { error } = await sb.from("posts").insert(row);
       if(error){ alert((/archived/.test(error.message) ? "Supabase에서 보관 기능 SQL을 먼저 실행해주세요.\n" : "") + "저장 실패: "+error.message); return; }
       upsertLocal(posts, row);
@@ -2593,7 +2662,7 @@
       if(error){ alert("수정 실패: "+error.message); return; }
       upsertLocal(events, row);
     } else {
-      const row = Object.assign({ id: uidE(), title, start_date:start, end_date:end, color, category }, stamp);
+      const row = Object.assign({ id: uidE(), title, start_date:start, end_date:end, color, category }, acctField(), stamp);
       const { error } = await sb.from("events").insert(row);
       if(error){ alert("저장 실패: "+error.message); return; }
       upsertLocal(events, row);
@@ -3025,7 +3094,7 @@
       if(oldStory) removeStorageImages((oldStory.images||[]).filter(u=> !images.includes(u)));
       upsertLocal(stories, row);
     } else {
-      const row = Object.assign({ id: uidS(), scheduled_date:date, scheduled_time:time, title, campaign, notes, extra_link, extra_regram, extra_countdown, part, status, images }, stamp);
+      const row = Object.assign({ id: uidS(), scheduled_date:date, scheduled_time:time, title, campaign, notes, extra_link, extra_regram, extra_countdown, part, status, images }, acctField(), stamp);
       const { error } = await sb.from("stories").insert(row);
       if(error){ alert("저장 실패: "+error.message); return; }
       upsertLocal(stories, row);
@@ -3350,7 +3419,7 @@
           return {...memo,body,author:memo.author||legacyAuthor};
         });
       } else {
-        row = {id:uidM(),content:writeMemo({body,author:editor,replies:[]}),...stampFields(editor)};
+        row = {id:uidM(),content:writeMemo({body,author:editor,replies:[]}),...acctField(),...stampFields(editor)};
         const {data,error} = await sb.from("cc_memos").insert(row).select("*").single();
         if(error) throw error;
         row = data;
@@ -3457,15 +3526,17 @@
     return calendarCache;
   }
 
+  const cacheKey = ()=> currentAccount==="official" ? SUPABASE_URL : SUPABASE_URL + "#" + currentAccount;
   async function restoreCalendarCache(){
+    const token = loadToken;
     try{
       const db = await openCalendarCache();
       const snapshot = await new Promise((resolve,reject)=>{
-        const request = db.transaction("snapshots").objectStore("snapshots").get(SUPABASE_URL);
+        const request = db.transaction("snapshots").objectStore("snapshots").get(cacheKey());
         request.onsuccess = ()=> resolve(request.result);
         request.onerror = ()=> reject(request.error);
       });
-      if(!snapshot || freshCalendarTables.size===5) return;
+      if(!snapshot || freshCalendarTables.size===5 || token!==loadToken) return;
       const {posts:cachedPosts,events:cachedEvents,stories:cachedStories,memos:cachedMemos,bpSchedules:cachedSchedules} = snapshot;
       if(![cachedPosts,cachedEvents,cachedStories,cachedMemos,cachedSchedules].every(Array.isArray)) return;
       if(!freshCalendarTables.has("posts")) posts = cachedPosts;
@@ -3491,15 +3562,17 @@
       try{
         const db = await openCalendarCache();
         db.transaction("snapshots","readwrite").objectStore("snapshots")
-          .put({posts,events,stories,memos,bpSchedules},SUPABASE_URL);
+          .put({posts,events,stories,memos,bpSchedules},cacheKey());
       }catch{
         // The database remains the source of truth if the browser cache cannot be saved.
       }
     });
   }
 
+  const ACCOUNT_TABLES = new Set(["posts","events","stories","cc_memos"]);
   async function initialLoad(){
     let loadingRender;
+    const token = loadToken;
     trash = [];
     const cutoff = Date.now() - TRASH_DAYS*86400000;
     const purge = [];
@@ -3515,8 +3588,9 @@
     async function loadTable(table,apply){
       const {data,error} = await sb.from(table).select("*");
       if(error) throw error;
+      if(token!==loadToken) return;          // 그 사이 계정을 바꿨으면 버림
       freshCalendarTables.add(table);
-      apply(data || []);
+      apply(ACCOUNT_TABLES.has(table) ? (data||[]).filter(r=> acctOf(r)===currentAccount) : (data || []));
       if(!loadingRender) loadingRender = requestAnimationFrame(()=>{
         loadingRender = null;
         render();
@@ -3533,6 +3607,7 @@
     if(loadingRender) cancelAnimationFrame(loadingRender);
     const failure = results.find(result=>result.status==="rejected");
     if(failure) throw failure.reason;
+    if(token!==loadToken) return;
     purge.forEach(p=>{ sb.from(p.table).delete().eq("id", p.id); if(p.table==="posts" || p.table==="stories") removeStorageImages(p.images); });
     updateTrashBadge();
   }
@@ -3548,6 +3623,11 @@
   }
 
   function applyRealtimeChange(arr, payload, table){
+    if(payload.eventType !== "DELETE" && acctOf(payload.new)!==currentAccount){
+      // 다른 계정의 변경은 이 화면에 반영하지 않음
+      removeLocal(arr, payload.new.id); removeTrash(table, payload.new.id); updateTrashBadge();
+      return;
+    }
     if(payload.eventType === "DELETE"){
       removeLocal(arr, payload.old.id);
       removeTrash(table, payload.old.id);
@@ -3654,7 +3734,8 @@
     }
   }
   retryConnection.addEventListener("click",connectCalendar);
-  switchView("feed");
+  applyAccountProfile();
+  switchView(currentView);
   render();
   restoreCalendarCache();
   connectCalendar();
